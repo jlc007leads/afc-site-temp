@@ -1,0 +1,1294 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0d13">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Network Hub">
+<title>Acme Network Hub · Live demo</title>
+<link rel="manifest" href="manifest.webmanifest?v=0269e6d963">
+<link rel="icon" href="icon.svg?v=2ad08b5187">
+<link rel="apple-touch-icon" href="icon.svg?v=2ad08b5187">
+<link rel="stylesheet" href="styles.css?v=385314dd49">
+<link rel="modulepreload" href="app.js?v=64db8ce567">
+<link rel="modulepreload" href="showcase.js?v=a547cabb29"><script defer src="textgrow.js?v=a494cec98d"></script>
+<style>#sShowcase,label:has(#sShowcase){display:none!important}</style>
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex, noai, noimageai">
+<meta name="description" content="Live demo of Acme Network Hub: cameras, motion events, recordings, home network and computers in one dashboard. All data here is made up.">
+</head>
+<body>
+
+
+<div id="boot" class="boot" role="status">
+  <img src="icon.svg?v=2ad08b5187" alt="" width="56" height="56">
+  <span class="spinner" aria-hidden="true"></span>
+  <p>Loading the hub...</p>
+</div>
+<div id="loadBar" class="loadbar" hidden><div></div></div>
+
+
+<div id="login" class="login" hidden>
+  <form id="loginForm" class="card">
+    <img src="icon.svg?v=2ad08b5187" alt="" width="56" height="56">
+    <h1 class="hubName">Acme Network Hub</h1>
+    <p class="muted" id="loginMsg">Enter your dashboard password.</p>
+    <input type="password" id="pw" autocomplete="current-password" placeholder="Password" required minlength="6">
+    <input type="password" id="pw2" autocomplete="new-password" placeholder="Type it again" hidden>
+    <button class="primary" id="loginBtn">Sign in</button>
+    <p class="muted">There's no username, just the password.</p>
+    <p class="error" id="loginErr"></p>
+  </form>
+</div>
+
+<div id="app" hidden>
+<header>
+  <img src="icon.svg?v=2ad08b5187" alt="" width="34" height="34">
+  <div class="title">
+    <h1><a class="hubName" href="./" title="Go to the dashboard">Acme Network Hub</a></h1>
+    <p class="muted" id="greeting"></p>
+  </div>
+  <span class="pill warn" id="modePill" hidden>Demo mode</span>
+  <span class="pill warn" id="pausePill" hidden>Motion alerts paused</span>
+  <span class="pill loadpill" id="loadPill" role="status" hidden><span class="spinner" aria-hidden="true"></span><span id="loadText">Loading...</span></span>
+  <time id="clock"></time>
+  <button id="showcaseBtn" class="showbtn" aria-pressed="false" title="Showcase mode: made-up names and blurred cameras for screenshots">Showcase</button>
+  <button id="awayBtn" class="showbtn" aria-pressed="false" title="Away mode: this hub stops connecting to the home cameras (for the laptop away from home)">Away</button>
+  <button id="refreshBtn" title="Reload every card and reconnect the cameras">↻ Refresh</button>
+  <button id="inboxBtn" class="inboxbtn" title="Notifications">Inbox<span class="badge" id="inboxBadge" hidden></span></button>
+  <a class="btnlink" id="mealTrackerLink" href="/meals" hidden>Meals</a>
+  <button id="settingsBtn">Settings</button>
+</header>
+
+<main>
+  
+  <nav class="solobar" id="soloBar" hidden aria-label="Card pages"></nav>
+  
+  <section class="card quote" data-card="quote">
+    <blockquote id="qText"><p class="muted">Loading today's quote...</p></blockquote>
+    <div class="qfoot">
+      <span id="qAuthor"></span>
+      <button class="ghost small" id="qNext">Another</button>
+      <button class="ghost small" id="qManage">Quotes</button>
+    </div>
+  </section>
+
+  
+  <div class="popups" id="popups" aria-live="polite" hidden></div>
+
+  
+  
+  <section class="card awaycard" id="awayCard" hidden>
+    <div class="card-head wrap">
+      <h2>Away mode: cameras off</h2>
+      <button id="awayOffBtn">I'm home: turn cameras on</button>
+    </div>
+    <p class="muted" id="awayText">This hub isn't connecting to the home cameras: no live video, recording, camera checks or home network scan. Everything else works.</p>
+  </section>
+
+  <section class="card cams" data-card="cameras">
+    <div class="card-head wrap">
+      <h2>Cameras <span class="muted" id="camCount"></span></h2>
+      <div class="seg" id="layout" role="group" aria-label="Grid layout">
+        <button data-cols="0">Auto</button><button data-cols="1">1</button><button data-cols="2">2</button><button data-cols="3">3</button><button data-cols="4">4</button>
+      </div>
+      <button id="selectBtn">Select</button>
+      <button id="manageBtn">Cameras</button>
+      <button class="primary" id="addBtn">+ Add</button>
+    </div>
+    <div class="grid" id="grid"></div>
+    <p class="muted" id="gridEmpty" hidden>No cameras yet. Press <b>+ Add</b> to set one up.</p>
+  </section>
+
+  
+  <section class="card rechub" data-card="rechub">
+    <div class="card-head wrap">
+      <h2>Recording <span class="muted" id="rhCount"></span></h2>
+      <button class="small" id="rhClips">Saved clips</button>
+      <button class="small" id="rhBlocks">Recording blocks</button>
+    </div>
+    <div id="rhList"><p class="muted">Loading...</p></div>
+    
+    <div class="plan" id="planBox"></div>
+    <div class="kv rhstorage" id="rhStorage"></div>
+    <div class="rhfoot" id="rhFoot"></div>
+    
+    <div class="wiperow">
+      <span class="muted">Delete videos</span>
+      <button class="small danger" data-wipe="sd">Clear all SD cards</button>
+      <button class="small danger" data-wipe="pc">Delete PC recordings</button>
+      <button class="small explode" data-wipe="all">&#128165; Delete everything</button>
+    </div>
+  </section>
+
+  
+  <section class="card" data-card="activity">
+    <div class="card-head wrap">
+      <h2>Activity</h2>
+      <div class="seg" id="dayPick" role="group" aria-label="Day">
+        <button data-day="0">Today</button><button data-day="1">Yesterday</button>
+      </div>
+      <input type="date" id="dayInput" aria-label="Pick a day">
+      <span class="dayfake" id="dayFake"></span>
+      <button class="ghost small" id="testMotionBtn" hidden>Fake motion</button>
+    </div>
+    <div class="timeline" id="timeline"></div>
+    <div class="evtools" id="evTools" hidden>
+      <button class="small" id="evSelBtn">Select</button>
+      <button class="small" id="evRulesBtn">Hide a camera or time</button>
+      <button class="ghost small" id="evHiddenBtn" hidden></button>
+      <label class="evpics">Pictures <span class="switch"><input type="checkbox" id="evPics" checked><span></span></span></label>
+    </div>
+    <div class="evtools" id="evSelBar" hidden>
+      <span id="evSelCount" class="muted"></span>
+      <button class="small primary" id="evSelApply"></button>
+      <button class="small" id="evSelSpan">Hide that whole time span</button>
+      <button class="small" id="evSelAll">Select all</button>
+      <button class="ghost small" id="evSelCancel">Cancel</button>
+    </div>
+    <div class="evstrip" id="evstrip"></div>
+    <p class="muted" id="activityHint" hidden></p>
+  </section>
+
+  <div class="cards">
+    <section class="card" data-card="controls">
+      <div class="card-head"><h2>Controls</h2><span class="muted" id="ctlTarget"></span></div>
+      <div class="toggles" id="toggles"></div>
+      <div class="row">
+        <button id="snapAllBtn">Snapshot</button>
+        <button id="privacyBtn" title="Turn off one or more cameras' video, sound, recording and live view">Privacy mode</button>
+        <button class="danger" id="rebootBtn">Reboot</button>
+      </div>
+      <table class="camtable" id="camTable"></table>
+    </section>
+
+    
+    <section class="card lights" data-card="lights">
+      <div class="card-head"><h2>Lights</h2><span class="pill" id="ltState"></span></div>
+      <div class="row ltrow">
+        <button id="ltOff" title="Turn off the PC's motherboard and case fan lighting">Lights off</button>
+        <button class="primary" id="ltOn" title="Turn the lighting back on in the color to the right">Lights on</button>
+        <input type="color" id="ltColor" value="#0000ff" aria-label="Color for Lights on" title="Color for Lights on">
+      </div>
+      <div class="row ltrow lttimer">
+        <select id="ltMins" aria-label="Sleep timer: turn the lights off in">
+          <option value="15">Sleep: off in 15 min</option><option value="30" selected>Sleep: off in 30 min</option><option value="45">Sleep: off in 45 min</option>
+          <option value="60">Sleep: off in 1 hour</option><option value="90">Sleep: off in 1.5 hours</option><option value="120">Sleep: off in 2 hours</option><option value="180">Sleep: off in 3 hours</option>
+        </select>
+        <button id="ltTimerBtn" title="Turn the lights off after the chosen time, even if this page is closed">Start timer</button>
+      </div>
+      <p class="muted small" id="ltTimerNote" role="status" hidden></p>
+      <label class="ltcool" for="ltCooler" title="the cooler app holds the cooler, so it is closed while the lights are off and reopened with Lights on">
+        <input type="checkbox" id="ltCooler">
+        <span>Also darken the AIO cooler<small class="muted"> Closes the cooler app while the lights are off and reopens it with Lights on. AIO says the pump and fans run at default speeds while CAM is closed.</small></span>
+      </label>
+      <p class="muted small" id="ltNote">Sets the lighting on the PC that runs the hub. The cooler's screen is changed in the cooler app.</p>
+    </section>
+
+    <section class="card rec" id="recCard" data-card="recordings">
+      <div class="card-head wrap">
+        <h2>Recordings</h2>
+        <select id="recCam" aria-label="Camera"></select>
+        <select id="dirs" aria-label="Hour"></select>
+      </div>
+      <div class="row rec-actions">
+        <button class="small" id="savePartBtn">Save a part</button>
+        <button class="small" id="blocksBtn">Recording blocks</button>
+        <button class="small" id="clipsBtn">Saved clips</button>
+        <button class="small" id="recSelBtn" aria-pressed="false">Select to delete</button>
+      </div>
+      <div class="row recselbar" id="recSelBar" hidden>
+        <span class="muted" id="recSelCount">Tap clips to pick them</span>
+        <button class="small danger" id="recSelDel" disabled>Delete picked</button>
+        <button class="small danger" id="recSelHour">Delete whole hour</button>
+        <button class="small" id="recSelAll">Pick all</button>
+        <button class="small" id="recSelDone">Done</button>
+      </div>
+      <img id="evPic" class="evpic" alt="" hidden>
+      <div class="recwrap" id="recWrap" hidden>
+        <video id="recPlayer" controls playsinline></video>
+        <button class="recclose" id="recClose" aria-label="Close video">✕ Close</button>
+        <button class="recclose recdel" id="recDel" aria-label="Delete this clip">🗑 Delete</button>
+      </div>
+      <div class="clips" id="files"></div>
+    </section>
+
+    <section class="card" data-card="network">
+      <div class="card-head"><h2>Home network</h2><button class="ghost small" id="scanBtn">Scan now</button></div>
+      <div id="net"><p class="muted">Checking...</p></div>
+    </section>
+
+    <section class="card" data-card="computers">
+      <div class="card-head"><h2>Computers</h2><button class="ghost small" id="addPcBtn">+ Add</button></div>
+      <div id="pcs"><p class="muted">Loading...</p></div>
+    </section>
+
+    <div hidden><span id="aiUsePill"></span><div id="aiUse"></div></div>
+
+    <section class="card" data-card="websites">
+      <div class="card-head"><h2>Websites</h2></div>
+      <div id="sites"><p class="muted">No sites yet. Add them in Settings.</p></div>
+    </section>
+
+    <section class="card" data-card="weight">
+      <div class="card-head"><h2>Weight</h2><span class="nbtns"><span class="pill" id="wtPill">Loading</span>
+        <button class="ghost small" id="wtAdd" title="Type a weigh-in by hand">Add</button></span></div>
+      <div id="wt"><p class="muted">Loading...</p></div>
+    </section>
+
+    
+    <div hidden><span id="frStreak"></span><button id="frEdit"></button><p id="frWhy"></p><div id="frReset"></div><div id="frRules"></div><textarea id="frNote"></textarea><button id="frSave"></button><div id="frDays"></div><div id="frEditor"></div></div>
+
+    
+    <div hidden><span id="qwToday"></span><button id="qwEdit"></button><div id="qwHabits"></div><form id="qwForm"></form><textarea id="qwText"></textarea><select id="qwSize"></select><ul id="qwRecent"></ul><div id="qwEditor"></div></div>
+
+    
+    <div hidden><span id="rsRank"></span><button id="rsRefresh"></button><div id="rsBody"></div><i id="rsXp"></i><p id="rsStats"></p></div>
+  </div>
+
+  
+  <section class="card security" data-card="security" id="security">
+    <div class="card-head wrap">
+      <h2>Security <span class="muted" id="secCount"></span></h2>
+      <span class="pill" id="secState" hidden></span>
+      <span class="nbtns">
+        <button class="ghost small" id="secCheck" title="Read the host computer's installed versions right now, to see which apps were already updated since the last scan">Check for updates</button>
+        <button class="ghost small" id="secRun" title="Start the security scan on the computer you're using now. Takes a few minutes.">Scan this PC</button>
+        <button class="ghost small" id="secHost" title="Start the host computer's security scan now (its scheduled task). Takes a few minutes.">Scan host</button>
+        <button class="ghost small" id="secLaptop" title="How the laptop sends its scan here">Add laptop</button>
+      </span>
+    </div>
+    <div class="secgrid" id="secBody"><p class="muted">Loading...</p></div>
+    <details class="sechidden" id="secHidden" hidden></details>
+    <p class="muted small" id="secNote"></p>
+  </section>
+
+  
+  <section class="card radar" data-card="radar" id="radar">
+    <div class="card-head wrap">
+      <h2>Radar <span class="muted" id="rdCount"></span></h2>
+      <span class="pill" id="rdState" hidden></span>
+      <span class="nbtns">
+        <button class="ghost small" id="rdSeen" title="Clear the new-match dots">Mark seen</button>
+        <button class="ghost small" id="rdPause" title="Keep checking but send no alerts for a while"></button>
+        <button class="ghost small" id="rdManage">Watches</button>
+        <button class="primary small" id="rdAdd">+ Watch</button>
+      </span>
+    </div>
+    <form class="rdquick" id="rdQuick">
+      <input id="rdQuickText" maxlength="160" autocomplete="off" placeholder="Search or watch for... like: rtx 5090 under $2000 -laptop" aria-label="Words to search for or watch">
+      <button type="button" class="small" id="rdSearchNow" title="Look through every source right now, without saving anything">Search now</button>
+      <button class="small primary" id="rdQuickWatch" title="Save it as a watch that alerts you on new matches">Watch</button>
+    </form>
+    <div class="rdsearch" id="rdSearchOut" hidden></div>
+    <div class="rdchips" id="rdChips"></div>
+    <ul class="rdhits" id="rdHits"><li class="muted">Loading...</li></ul>
+    <div class="row" id="rdMoreRow" hidden><button class="small" id="rdMore">Show more</button></div>
+    <p class="muted" id="rdNote"></p>
+  </section>
+
+  
+  <section class="card news" data-card="news">
+    <div class="card-head wrap">
+      <h2>News</h2>
+      <div class="seg" id="newsTabs" role="group" aria-label="Topic"></div>
+      <span class="nbtns">
+        <button class="ghost small" id="newsSeen" title="Clear the new-headline dots">Mark seen</button>
+        <button class="ghost small" id="newsRefresh">Refresh</button>
+        <button class="ghost small" id="newsManage">Feeds</button>
+      </span>
+    </div>
+    <ul class="newslist" id="newsList"></ul>
+    <div class="row" id="newsMoreRow" hidden><button class="small" id="newsMore">Show more</button></div>
+    <p class="muted" id="newsNote"></p>
+  </section>
+</main>
+</div>
+
+
+<dialog id="camDialog">
+  <div class="dlg-head">
+    <h2>Add camera</h2>
+    <button class="ghost" id="dlgClose" aria-label="Close">Close</button>
+  </div>
+
+  <form id="camForm">
+    <label>Name<input id="fName" required maxlength="40" placeholder="Front Door"></label>
+    <div class="seg type" role="radiogroup">
+      <label><input type="radio" name="fType" value="smartcam" checked> Smart camera</label>
+      <label><input type="radio" name="fType" value="stream"> Other stream</label>
+    </div>
+    <div id="smartFields">
+      <label>IP address<input id="fHost" placeholder="10.20.30.249" inputmode="decimal"></label>
+      <div class="two">
+        <label>Username<input id="fUser" autocomplete="off"></label>
+        <label>Password<input id="fPass" type="password" autocomplete="new-password"></label>
+      </div>
+      <p class="muted">The camera's own web login (set in the settings file on its SD card). Saved only on this PC.</p>
+    </div>
+    <div id="streamFields" hidden>
+      <label>Stream address<input id="fSource" placeholder="rtsp://10.20.30.33:8554/live" autocomplete="off"></label>
+      <p class="muted">Old iPhone: install a camera app that shares an RTSP stream, keep it open on the charger, and paste the address it shows. Any IP camera with an rtsp:// or http:// address works too.</p>
+    </div>
+    <label class="check"><input type="checkbox" id="fRecord"> Record to this PC <span class="muted" id="recHelp"></span></label>
+    <label class="check"><input type="checkbox" id="fAlerts" checked> Send phone alerts for this camera</label>
+    <div class="row">
+      <button type="button" id="findBtn">Find cameras on my network</button>
+    </div>
+    <div id="found"></div>
+    <div class="row end">
+      <button type="button" id="formCancel">Cancel</button>
+      <button class="primary" id="formSave">Add</button>
+    </div>
+    <p class="error" id="formErr"></p>
+  </form>
+</dialog>
+
+
+<dialog id="hideDialog">
+  <div class="dlg-head">
+    <h2>Hide in Activity</h2>
+    <button class="ghost" data-close aria-label="Close">Close</button>
+  </div>
+  <p class="muted">Hidden events keep their mark on the timeline but leave the picture strip. They're still recorded, and you can find them under Hidden.</p>
+  <form id="hideForm">
+    <label class="field">Camera<select id="hdCam"></select></label>
+    <div class="field" role="radiogroup" aria-label="What to hide">
+      <label class="hdopt"><input type="radio" name="hdWhen" value="span" checked> Between two times</label>
+      <label class="hdopt"><input type="radio" name="hdWhen" value="from"> From a time on, and keep hiding new ones</label>
+      <label class="hdopt"><input type="radio" name="hdWhen" value="always"> Everything, including new ones</label>
+    </div>
+    <div id="hdTimes">
+      <label class="field">Day<input type="date" id="hdDay" required></label>
+      <div class="two">
+        <label class="field">From<input type="time" id="hdFrom" required></label>
+        <label class="field" id="hdToWrap">To<input type="time" id="hdTo" required></label>
+      </div>
+    </div>
+    <div class="row end"><button class="primary">Hide</button></div>
+    <p class="error" id="hdErr"></p>
+  </form>
+  <h3 class="hdhead">Hiding now</h3>
+  <div id="hdRules"></div>
+</dialog>
+
+<dialog id="saveDialog">
+  <div class="dlg-head">
+    <h2>Save a part</h2>
+    <button class="ghost" data-close aria-label="Close">Close</button>
+  </div>
+  <p class="muted">Joins the recorded minutes between two times into one video you can keep and download. Saved videos aren't deleted by the daily clean-up.</p>
+  <form id="saveForm">
+    <label class="field">Camera<select id="svCam"></select></label>
+    <label class="field">Day<input type="date" id="svDay" required></label>
+    <div class="two">
+      <label class="field">From<input type="time" id="svFrom" required></label>
+      <label class="field">To<input type="time" id="svTo" required></label>
+    </div>
+    <label class="field">Name (optional)<input id="svName" maxlength="60" placeholder="Package delivery"></label>
+    <p class="muted">Uses clips on this PC when there are any, otherwise the camera's SD card (which may only have the minutes with motion).</p>
+    <div class="row end"><button class="primary">Save video</button></div>
+    <p class="error" id="svErr"></p>
+  </form>
+</dialog>
+
+
+<dialog id="clipDialog" class="wide">
+  <div class="dlg-head">
+    <h2>Saved clips <span class="muted" id="clCount"></span></h2>
+    <button class="small" id="clLockBtn"></button>
+    <button class="ghost" data-close aria-label="Close">Close</button>
+  </div>
+  <div class="cltools">
+    <input type="search" id="clSearch" placeholder="Search names, notes and tags" aria-label="Search clips">
+    <select id="clCam" aria-label="Camera"></select>
+    <select id="clSort" aria-label="Sort">
+      <option value="new">Newest first</option><option value="old">Oldest first</option>
+      <option value="long">Longest first</option><option value="name">Name A to Z</option>
+    </select>
+  </div>
+  <div class="cltools">
+    <div class="seg" id="clShow" role="group" aria-label="Show">
+      <button data-show="all" class="on">All</button><button data-show="fav">★ Favorites</button>
+      <button data-show="locked">Locked</button><button data-show="hidden">Hidden</button>
+    </div>
+    <div class="tagchips" id="clTags"></div>
+  </div>
+  <div class="clgrid" id="clGrid"></div>
+  <p class="muted" id="clHint"></p>
+</dialog>
+
+
+<dialog id="clipView" class="wide">
+  <div class="dlg-head">
+    <h2 id="cvTitle">Clip</h2>
+    <button class="ghost" data-close aria-label="Close">Close</button>
+  </div>
+  <video id="cvPlayer" controls playsinline></video>
+  <p class="muted" id="cvMeta"></p>
+  <form id="cvForm">
+    <label class="field">Name<input id="cvName" maxlength="60"></label>
+    <label class="field">Tags (comma between them)<input id="cvTags" maxlength="200" placeholder="delivery, front door"></label>
+    <label class="field">Notes<textarea id="cvNotes" maxlength="500" rows="3"></textarea></label>
+    <div class="cvflags">
+      <label class="check"><input type="checkbox" id="cvFav"> ★ Favorite</label>
+      <label class="check"><input type="checkbox" id="cvHidden"> Hide from the list</label>
+      <label class="check"><input type="checkbox" id="cvLocked"> Lock with the clip password</label>
+    </div>
+    <div class="row">
+      <button class="primary">Save changes</button>
+      <a class="btnlink" id="cvDownload" href="#" download>Download</a>
+      <span style="flex:1"></span>
+      <button type="button" class="danger" id="cvDelete">Delete</button>
+    </div>
+    <p class="error" id="cvErr"></p>
+  </form>
+</dialog>
+
+
+<dialog id="lockDialog">
+  <div class="dlg-head">
+    <h2 id="lkTitle">Unlock clips</h2>
+    <button class="ghost" data-close aria-label="Close">Close</button>
+  </div>
+  <p class="muted" id="lkHelp"></p>
+  <form id="lockForm">
+    <input type="text" autocomplete="username" value="clips" hidden>
+    <label class="field" id="lkCurWrap"><span id="lkCurLabel">Clip password</span><input type="password" id="lkCur" autocomplete="current-password"></label>
+    <label class="field" id="lkNewWrap">New clip password<input type="password" id="lkNew" autocomplete="new-password" minlength="4"></label>
+    <div class="row end">
+      <button type="button" class="ghost small" id="lkSwitch"></button>
+      <button class="primary" id="lkGo">Unlock</button>
+    </div>
+    <p class="error" id="lkErr"></p>
+  </form>
+</dialog>
+
+
+<dialog id="showLockDialog">
+  <div class="dlg-head">
+    <h2>Showcase is locked</h2>
+    <button class="ghost" data-close aria-label="Close">Close</button>
+  </div>
+  <p class="muted">The Showcase lock is on for every screen. Enter the dashboard password to turn it off everywhere.</p>
+  <form id="showLockForm">
+    <input type="text" autocomplete="username" value="dashboard" hidden>
+    <label class="field">Dashboard password<input type="password" id="slPw" autocomplete="current-password" required></label>
+    <div class="row end"><button class="primary">Turn the lock off</button></div>
+    <p class="error" id="slErr"></p>
+  </form>
+</dialog>
+
+
+<dialog id="planDialog">
+  <div class="dlg-head">
+    <h2>Before you do this</h2>
+    <button class="ghost" data-close aria-label="Close">Close</button>
+  </div>
+  <p class="muted">This changes things that are already set up. Pick a follow-up if you want the hub to check with you, or do it for you, when that time comes.</p>
+  <div id="plList"></div>
+  <div class="row end"><button type="button" class="ghost" id="plCancel">Cancel</button><button type="button" class="primary" id="plGo">Continue</button></div>
+  <p class="error" id="plErr"></p>
+</dialog>
+
+
+<dialog id="privDialog">
+  <div class="dlg-head">
+    <h2 id="pvTitle">Privacy mode</h2>
+    <button class="ghost" data-close aria-label="Close">Close</button>
+  </div>
+  <p class="muted" id="pvHelp"></p>
+  <form id="privForm">
+    <div class="field pvcams" id="pvCams"></div>
+    <div id="pvOpts">
+      <label class="field">For how long<select id="pvTime">
+        <option value="0">Until I turn it back on</option><option value="30">30 minutes</option><option value="60">1 hour</option>
+        <option value="120">2 hours</option><option value="240">4 hours</option><option value="480">8 hours</option><option value="720">12 hours</option><option value="1440">24 hours</option></select></label>
+      <label class="check"><input type="checkbox" id="pvPast" checked> Also lock its older video, pictures and motion events until it ends</label>
+    </div>
+    <input type="text" autocomplete="username" value="privacy" hidden>
+    <label class="field"><span id="pvPinLabel">PIN</span><input type="password" id="pvPin" autocomplete="new-password" inputmode="numeric"></label>
+    <div class="row end"><button class="primary" id="pvGo">Go dark</button></div>
+    <p class="error" id="pvErr"></p>
+  </form>
+</dialog>
+
+
+
+<dialog id="secUnDialog">
+  <div class="dlg-head">
+    <h2><span id="suVerb">Uninstall</span> <span id="suName"></span>?</h2>
+    <button class="ghost" data-close aria-label="Close">Close</button>
+  </div>
+  <form id="secUnForm">
+    <p id="suText">The hub removes it from this PC with winget. Its settings and files may go with it, and some apps open their own uninstaller on the PC's screen.</p>
+    <input type="text" autocomplete="username" value="dashboard" hidden>
+    <label class="field">Dashboard password to confirm<input type="password" id="suPw" autocomplete="current-password" required></label>
+    <div class="row end">
+      <button type="button" class="ghost" data-close>Cancel</button>
+      <button class="dangerfill" id="suGo">Uninstall</button>
+    </div>
+    <p class="error" id="suErr"></p>
+  </form>
+</dialog>
+
+<dialog id="wipeDialog">
+  <div class="dlg-head">
+    <h2 id="wpTitle">Delete videos</h2>
+    <button class="ghost" data-close aria-label="Close">Close</button>
+  </div>
+  <p id="wpLead"></p>
+  <ul class="wplist" id="wpList"></ul>
+  <label class="check" id="wpSavedWrap"><input type="checkbox" id="wpSaved"> Also delete Saved clips <span class="muted" id="wpSavedInfo"></span></label>
+  <form id="wipeForm">
+    <p class="wpwarn">This can't be undone. The cameras keep recording after, so new clips start right away.</p>
+    <input type="text" autocomplete="username" value="dashboard" hidden>
+    <label class="field">Dashboard password to confirm<input type="password" id="wpPw" autocomplete="current-password"></label>
+    <label class="field" id="wpTypeWrap">Type DELETE to arm the button<input type="text" id="wpType" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
+    <div class="row end">
+      <button type="button" class="ghost" data-close>Cancel</button>
+      <button class="dangerfill" id="wpGo" disabled>Delete</button>
+    </div>
+    <p class="error" id="wpErr"></p>
+  </form>
+  <div id="wpDone" hidden></div>
+</dialog>
+
+
+<dialog id="blockDialog">
+  <div class="dlg-head">
+    <h2>Recording blocks</h2>
+    <button class="ghost" data-close aria-label="Close">Close</button>
+  </div>
+  <p class="muted">The hub records to this PC during each block, then joins it into one saved video.</p>
+  <div id="blockList"></div>
+  <h3>New block</h3>
+  <form id="blockForm">
+    <div class="field">Cameras<div class="cardpicks" id="bkCams"></div></div>
+    <div class="seg type" role="radiogroup">
+      <label><input type="radio" name="bkKind" value="once" checked> One time</label>
+      <label><input type="radio" name="bkKind" value="repeat"> Repeat</label>
+    </div>
+    <div id="bkOnce" class="two">
+      <label class="field">Starts<input type="datetime-local" id="bkStart"></label>
+      <label class="field">Ends<input type="datetime-local" id="bkEnd"></label>
+    </div>
+    <div id="bkRepeat" hidden>
+      <div class="field">Days<div class="days" id="bkDays"></div></div>
+      <div class="two">
+        <label class="field">From<input type="time" id="bkFrom" value="22:00"></label>
+        <label class="field">To<input type="time" id="bkTo" value="06:00"></label>
+      </div>
+      <p class="muted">An end time earlier than the start runs overnight into the next morning.</p>
+    </div>
+    <label class="field">Name (optional)<input id="bkName" maxlength="40" placeholder="Overnight"></label>
+    <label class="check"><input type="checkbox" id="bkKeep" checked> Save each block as one video</label>
+    <div class="row end"><button class="primary">Add block</button></div>
+    <p class="error" id="bkErr"></p>
+  </form>
+</dialog>
+
+
+<dialog id="quoteDialog">
+  <div class="dlg-head">
+    <h2>Quotes</h2>
+    <button class="ghost" data-close aria-label="Close">Close</button>
+  </div>
+  <p class="muted">A new random quote shows each time the page loads or you press Refresh. Priority sets the odds: <b>Pinned</b> comes up about 3 to 4 times as often as Normal, <b>High</b> comes up about twice as often as Normal, <b>Low</b> about half as often, <b>Off</b> never.</p>
+  <form id="quoteForm" class="quoteform">
+    <label class="field">Quote<textarea id="qfText" rows="3" maxlength="600" required></textarea></label>
+    <div class="two">
+      <label class="field">Who said it<input id="qfAuthor" maxlength="80" placeholder="Optional"></label>
+      <label class="field">Priority<select id="qfPriority"></select></label>
+    </div>
+    <div class="row end">
+      <button type="button" id="qfCancel" hidden>Cancel</button>
+      <button class="primary" id="qfSave">Add quote</button>
+    </div>
+    <p class="error" id="qfErr"></p>
+  </form>
+  <details class="bulk">
+    <summary>Add several at once</summary>
+    <label class="field">One per line, like: <i>Well done is better than well said. — Benjamin Franklin</i>
+      <textarea id="qBulk" rows="5"></textarea></label>
+    <div class="row end"><button id="qBulkBtn">Add all</button></div>
+  </details>
+  <h3><span id="qCount"></span></h3>
+  <input id="qSearch" type="search" placeholder="Search quotes or names" aria-label="Search quotes">
+  <div id="quoteList"></div>
+</dialog>
+
+
+<dialog id="feedDialog">
+  <div class="dlg-head">
+    <h2>News feeds</h2>
+    <button class="ghost" data-close aria-label="Close">Close</button>
+  </div>
+  <p class="error" id="fdErr"></p>
+
+  <h3>Topics</h3>
+  <p class="muted">Most important first. The order sets the tabs and how the All tab ranks headlines. Untick "In All" to give a topic its own tab only. Tap a topic's name to rename it, or ✕ to remove it with its feeds.</p>
+  <div id="topicList"></div>
+  <p><button type="button" id="topicNew">+ New topic</button></p>
+  <div class="two">
+    <label class="field">All tab order<select id="fdSort">
+      <option value="mix">Priority mix: newest first, higher topics pulled up</option>
+      <option value="new">Newest first, any topic</option>
+      <option value="topic">By topic: top topic first</option>
+    </select></label>
+  </div>
+
+  <h3>On this device</h3>
+  <div class="two">
+    <label class="field">Headlines at a time<select id="fdPer">
+      <option value="10">10</option><option value="20">20</option><option value="30">30</option><option value="50">50</option>
+    </select></label>
+    <label class="field">Show headlines from<select id="fdAge">
+      <option value="1">The last day</option><option value="3">The last 3 days</option><option value="7">The last week</option>
+    </select></label>
+  </div>
+  <label class="check"><input type="checkbox" id="fdNewOnly"> Only headlines since I last looked</label>
+  <label class="check"><input type="checkbox" id="fdTitles"> Titles only (hide source and age)</label>
+
+  <h3><span id="fdCount">Feeds</span></h3>
+  <p class="muted">Turn a feed off to keep it saved without loading it. Arrows move it within its topic. Checked every 10 minutes.</p>
+  <div id="fdList"></div>
+
+  <h3 id="fdFormTitle">Add a feed</h3>
+  <form id="feedForm" class="feedadd">
+    <input id="feedName" placeholder="Name (optional)" maxlength="40">
+    <input id="feedGroup" placeholder="Topic, like AI" maxlength="20" list="feedGroups" required>
+    <datalist id="feedGroups"></datalist>
+    <input id="feedUrl" class="wide" placeholder="Feed address, like example.com/feed" required>
+    <input id="feedMatch" class="wide" placeholder="Keywords (optional, comma separated): keeps only headlines with one. a + b needs both" maxlength="400">
+    <span class="row end wide">
+      <button type="button" id="feedCancel" hidden>Cancel</button>
+      <button class="primary" id="feedSave">Add feed</button>
+    </span>
+  </form>
+
+  <details class="bulk" id="fdLib">
+    <summary>Feed library: more sources, one tap to add</summary>
+    <p class="muted">Checked working on 2026-11-01. "Fast" ones had stories under an hour old.</p>
+    <div id="libList"></div>
+  </details>
+  <details class="bulk">
+    <summary>Import or export (OPML)</summary>
+    <p class="muted">OPML is the file most RSS readers use to move feed lists. Importing adds only feeds you don't have yet; folders become topics.</p>
+    <div class="row">
+      <label class="filebtn">Import OPML file<input type="file" id="fdImport" accept=".opml,.xml,text/xml" hidden></label>
+      <button type="button" id="fdExport">Export OPML</button>
+    </div>
+  </details>
+  <details class="bulk" id="fdRss">
+    <summary>RSS links: your topics in a phone or other RSS app</summary>
+    <p class="muted">Each topic as its own feed, already filtered and with repeats removed. Paste a link into any RSS app (Reeder, NetNewsWire, Feeder and others), or download one file with all of them. These links only work where the hub can be reached: at home on Wi-Fi, or anywhere with your VPN on. Online readers like Feedly or Inoreader can't reach them. The key in each link works like a password, so don't post it.</p>
+    <label class="field">Address the links use<select id="fdRssBase"></select></label>
+    <div id="fdRssList"></div>
+    <div class="row">
+      <button type="button" id="fdRssOpml">Download all as OPML</button>
+      <button type="button" id="fdRssKey">New key (old links stop working)</button>
+    </div>
+  </details>
+</dialog>
+
+
+<dialog id="rdDialog" class="wide">
+  <div class="dlg-head">
+    <h2>Radar</h2>
+    <div class="seg" id="rdTabs" role="group" aria-label="Show">
+      <button data-tab="watches">Watches</button><button data-tab="sources">Sources</button>
+    </div>
+    <button class="ghost small" id="rdRules">Rules</button>
+    <button class="ghost" data-close aria-label="Close">Close</button>
+  </div>
+  <p class="error" id="rdErr"></p>
+
+  <div id="rdTabWatches">
+    <div class="row">
+      <button class="primary" id="rdNewKw">+ Keyword watch</button>
+      <button id="rdNewPage">+ Page watch</button>
+    </div>
+    <details class="bulk" id="rdTplBox">
+      <summary>Start from a template</summary>
+      <div class="rdtpl" id="rdTpl"></div>
+    </details>
+    <h3 id="rdWCount">Watches</h3>
+    <div id="rdWatchList"></div>
+  </div>
+
+  <div id="rdTabSources" hidden>
+    <h3>Search sites</h3>
+    <p class="muted">A keyword watch searches the sites ticked in it, with its own words. Turning a site off here stops it for every watch.</p>
+    <div id="rdEngines"></div>
+
+    <h3>eBay keys <span class="muted" id="rdEbayState"></span></h3>
+    <p class="muted">eBay blocks automatic page reads, so the hub uses eBay's own free search API. It takes about 5 minutes once:</p>
+    <ol class="steps">
+      <li>Sign up free at <a href="https://developer.ebay.com/signin" target="_blank" rel="noopener noreferrer">developer.ebay.com</a> with your eBay account.</li>
+      <li>Under <b>Application Keys</b>, create a <b>Production</b> keyset (any app name, like "Network Hub"). If eBay asks about account deletion notices, choose that the app doesn't keep eBay user data (it only searches listings).</li>
+      <li>Copy the <b>App ID (Client ID)</b> and <b>Cert ID (Client Secret)</b> here. They stay on this PC in the hub's data folder.</li>
+    </ol>
+    <form id="rdEbayForm" class="two">
+      <input type="text" autocomplete="username" value="ebay" hidden>
+      <label class="field">App ID (Client ID)<input id="rdEbayApp" autocomplete="off" spellcheck="false"></label>
+      <label class="field">Cert ID (Client Secret)<input id="rdEbayCert" type="password" autocomplete="new-password" spellcheck="false"></label>
+      <span class="row end wide"><button type="button" class="danger small" id="rdEbayRemove" hidden>Remove keys</button><button class="primary">Save and test</button></span>
+    </form>
+    <p class="muted" id="rdEbayUse"></p>
+
+    <div hidden><span id="rdFbState"></span><a id="rdFbInstall"></a><select id="rdFbEvery"></select><button id="rdFbNewKey"></button></div><h3 id="rdFeedCount">Feeds</h3>
+    <p class="muted">Deal sites and any RSS or Atom feed. Every keyword watch reads all of them unless it says otherwise. A feed only loads while some watch uses it.</p>
+    <div id="rdFeedList"></div>
+    <form id="rdFeedForm" class="feedadd">
+      <input id="rdFeedName" placeholder="Name (optional)" maxlength="50">
+      <select id="rdFeedEvery" aria-label="Check every"><option value="2">Every 2 min</option><option value="5" selected>Every 5 min</option><option value="10">Every 10 min</option><option value="30">Every 30 min</option><option value="60">Every hour</option></select>
+      <input id="rdFeedUrl" class="wide" placeholder="Feed address, like reddit.com/r/buildapcsales/new/.rss" required>
+      <span class="row end wide"><button type="button" id="rdFeedCancel" hidden>Cancel</button><button class="primary" id="rdFeedSave">Add feed</button></span>
+    </form>
+    <details class="bulk">
+      <summary>Feed library: deal sources, one tap to add</summary>
+      <p class="muted">Checked working on 2026-11-06.</p>
+      <div id="rdLib"></div>
+    </details>
+  </div>
+</dialog>
+
+
+<dialog id="rwDialog" class="wide">
+  <div class="dlg-head">
+    <h2 id="rwTitle">New watch</h2>
+    <button class="ghost" data-close aria-label="Close">Close</button>
+  </div>
+  <form id="rwForm" class="rwform">
+    <div class="two">
+      <label class="field">Name<input id="rwName" maxlength="60" placeholder="Made from the words if blank"></label>
+      <label class="field">Watch<select id="rwKind">
+        <option value="keywords">Words across search sites and feeds</option>
+        <option value="page">One web page</option>
+      </select></label>
+    </div>
+
+    <div id="rwKw">
+      <h3>What to look for</h3>
+      <p class="muted">Commas between terms. A term with spaces is a phrase, and "rtx 5090" also finds RTX5090 and RTX-5090. Whole words only, so "ti" won't match "Titan". A * at the end matches any ending (refurb* finds refurbished). A | means either one: "tv | television" finds both.</p>
+      <label class="field">Must have all of<input id="rwAll" placeholder="rtx 5090"></label>
+      <label class="field">And at least one of <span class="muted">(optional)</span><input id="rwAny" placeholder="founders, gigabyte, msi"></label>
+      <label class="field">Never if it has <span class="muted">(cuts false alarms)</span><input id="rwNone" placeholder="laptop, prebuilt, ti"></label>
+      <div class="two">
+        <label class="field">Price from <span class="muted">(skips "box only" scams)</span><input id="rwMin" type="number" min="0" step="any" inputmode="decimal" placeholder="Any"></label>
+        <label class="field">Price up to<input id="rwMax" type="number" min="0" step="any" inputmode="decimal" placeholder="Any"></label>
+      </div>
+      <label class="check"><input type="checkbox" id="rwCheap" checked> Skip anything under a quarter of the top price (cases, empty boxes, scam bait), when there's no lowest price</label>
+      <label class="check"><input type="checkbox" id="rwNeedPrice"> Skip anything without a price</label>
+      <label class="check"><input type="checkbox" id="rwPartOut"> Count part-out deals: a whole PC over my top price still counts if selling its other parts brings it under</label>
+      <div id="rwPartOutWrap">
+        <label class="field">I'd sell the other parts for
+          <select id="rwResale"><option value="50">50% of their value</option><option value="60">60% of their value</option><option value="70">70% of their value</option><option value="80">80% of their value</option><option value="90">90% of their value</option></select></label>
+        <p class="muted">Part values come from the price table in Settings &gt; Radar. Take words like "prebuilt" or "pc build" out of Never, or whole PCs get skipped first.</p>
+      </div>
+      <label class="check"><input type="checkbox" id="rwWhere"> Also look in the description, not just the title (finds more, with more false alarms)</label>
+
+      <h3>Where to look</h3>
+      <div class="rwsrc" id="rwEngines"></div>
+      <div class="two" id="rwEbayOpts">
+        <label class="field">eBay listings<select id="rwBuy"><option value="any">Buy It Now and auctions</option><option value="now">Buy It Now only</option><option value="auction">Auctions only</option></select></label>
+        <label class="field">eBay condition<select id="rwCond"><option value="any">Any condition</option><option value="new">New only</option><option value="used">Used only</option></select></label>
+      </div>
+      <label class="field">Feeds<select id="rwFeedMode">
+        <option value="all">All my feeds (untick one to skip it)</option>
+        <option value="some">Only the feeds I tick</option>
+        <option value="none">No feeds</option>
+      </select></label>
+      <div class="rwsrc" id="rwFeeds"></div>
+    </div>
+
+    <div id="rwPage" hidden>
+      <h3>The page</h3>
+      <label class="field">Address<input id="rwUrl" placeholder="example.com/pricing" autocomplete="off" spellcheck="false"></label>
+      <label class="field">Alert me when<select id="rwTrigger">
+        <option value="appear">Any of these words show up</option>
+        <option value="disappear">Any of these words go away (like "Sold out", for back in stock)</option>
+        <option value="below">A price on the page is at or under</option>
+        <option value="change">Anything on it changes</option>
+      </select></label>
+      <label class="field" id="rwWordsWrap">Words<input id="rwWords" placeholder="black friday, cyber monday, % off"></label>
+      <label class="field" id="rwBelowWrap" hidden>Price<input id="rwBelow" type="number" min="0" step="any" inputmode="decimal"></label>
+      <label class="field" id="rwMinWrap" hidden>Ignore changes smaller than<select id="rwMinChange">
+        <option value="1">Nothing, any change</option><option value="20">About a few words</option><option value="80">About a sentence</option><option value="300">About a paragraph</option>
+      </select></label>
+      <div class="two">
+        <label class="field">Only look after this text <span class="muted">(optional)</span><input id="rwStart" maxlength="120" placeholder="Plans"></label>
+        <label class="field">and before this text<input id="rwEnd" maxlength="120" placeholder="Frequently asked"></label>
+      </div>
+      <label class="field">Ignore lines with <span class="muted">(optional)</span><input id="rwIgnore" placeholder="cookies, ago, in stock at"></label>
+      <label class="check"><input type="checkbox" id="rwIgnoreNum" checked> Ignore numbers that change on their own (dates, countdowns, view counts)</label>
+      <p class="muted">The hub reads the page's text the way it first loads. Pages that build themselves in the browser, or that block automatic visits, show an error on the watch.</p>
+    </div>
+
+    <h3>How often</h3>
+    <div class="two">
+      <label class="field">Check every<select id="rwEvery">
+        <option value="1">1 minute</option><option value="2">2 minutes</option><option value="5">5 minutes</option><option value="10">10 minutes</option><option value="15">15 minutes</option>
+        <option value="30">30 minutes</option><option value="60">1 hour</option><option value="180">3 hours</option><option value="360">6 hours</option><option value="1440">Once a day</option>
+      </select></label>
+      <label class="field">The first check<select id="rwFirst">
+        <option value="baseline">Learns what's there now, then alerts on new things</option>
+        <option value="alert">Also alerts on what's already there</option>
+      </select></label>
+    </div>
+    <p class="muted" id="rwEveryNote"></p>
+    <div class="two">
+      <label class="field">Only from <span class="muted">(optional)</span><input type="date" id="rwStartDay"></label>
+      <label class="field">until<input type="date" id="rwEndDay"></label>
+    </div>
+    <div class="two">
+      <label class="field">Only between <span class="muted">(optional)</span><input type="time" id="rwFromH"></label>
+      <label class="field">and<input type="time" id="rwToH"></label>
+    </div>
+
+    <h3>How loud</h3>
+    <label class="field">Alert level<select id="rwLevel"></select></label>
+    <div class="field" id="rwRulesWrap">Price rules <span class="muted">(a good enough price can be louder, or quieter)</span>
+      <div id="rwRules"></div>
+      <button type="button" class="small" id="rwAddRule">+ Price rule</button>
+    </div>
+    <div class="two">
+      <label class="field">Phone alerts<select id="rwDigest">
+        <option value="instant">One per match, right away</option><option value="15">Bundled every 15 minutes</option><option value="60">Bundled every hour</option><option value="daily">One summary a day</option>
+      </select></label>
+      <label class="field">At most per hour <span class="muted">(the rest come as one summary)</span><select id="rwMaxHr">
+        <option value="1">1</option><option value="3">3</option><option value="6">6</option><option value="10">10</option><option value="20">20</option><option value="60">60</option>
+      </select></label>
+    </div>
+    <label class="check"><input type="checkbox" id="rwBreakQuiet" checked> Urgent alerts come through during quiet hours</label>
+    <label class="field" id="rwDropWrap">Alert again when a listing I've seen drops in price by
+      <select id="rwDrop"><option value="0">Don't</option><option value="5">5% or more</option><option value="10">10% or more</option><option value="15">15% or more</option><option value="25">25% or more</option></select>
+    </label>
+
+    <h3>Try it</h3>
+    <div class="row"><button type="button" id="rwTest">Test now</button><span class="muted rwtesthelp">Runs it right now without saving or alerting, and shows what it would catch and what it skips.</span></div>
+    <div id="rwTestOut"></div>
+
+    <div class="row">
+      <button type="button" class="danger" id="rwDelete" hidden>Delete</button>
+      <span style="flex:1"></span>
+      <button type="button" id="rwCancel">Cancel</button>
+      <button class="primary" id="rwSave">Save watch</button>
+    </div>
+    <p class="error" id="rwErr"></p>
+  </form>
+</dialog>
+
+
+<dialog id="rnDialog">
+  <div class="dlg-head">
+    <h2>Not this</h2>
+    <button class="ghost" data-close aria-label="Close">Close</button>
+  </div>
+  <p class="muted" id="rnTitle"></p>
+  <div id="rnBody">
+    <p class="field">Skip matches with these words <span class="muted">(tap to pick; they go into the watch's "Never" list)</span></p>
+    <div class="rnwords" id="rnWords"></div>
+    <label class="field">Or type your own<input id="rnOwn" placeholder="refurbished, open box"></label>
+    <label class="check" id="rnSrcWrap"><input type="checkbox" id="rnSrc"> <span id="rnSrcText"></span></label>
+  </div>
+  <div class="row end">
+    <button type="button" id="rnJust">Just remove this one</button>
+    <button type="button" class="primary" id="rnApply">Skip these from now on</button>
+  </div>
+</dialog>
+
+
+<dialog id="pcDialog"><div class="dlg-head"><h2>Add a computer</h2><button class="ghost" data-close aria-label="Close">Close</button></div><p class="muted">Adding another computer isn't part of the demo.</p></dialog><div hidden><dialog id="pcDialog"></dialog><a id="agentLink"></a><code id="agentCmd"></code><button id="copyCmd"></button><code id="agentKeyShown"></code><button id="copyKey"></button><select id="hubAddr"></select></div>
+
+
+<dialog id="inboxDialog" class="drawer">
+  <div class="dlg-head">
+    <h2>Inbox <span class="muted" id="ibCount"></span></h2>
+    <button class="ghost small" id="ibSettings">Settings</button>
+    <button class="ghost" data-close aria-label="Close">Close</button>
+  </div>
+  <div class="ibtools">
+    <div class="seg" id="ibStatus" role="group" aria-label="Show">
+      <button data-show="all">All</button><button data-show="unread">Unread</button><button data-show="archived">Archived</button>
+    </div>
+    <select id="ibType" aria-label="Type"></select>
+  </div>
+  <div class="ibbulk">
+    <button class="small" id="ibReadAll">Mark all read</button>
+    <button class="small" id="ibArchiveRead">Archive read</button>
+    <select id="ibClear" class="small" aria-label="Clear">
+      <option value="">Clear...</option>
+      <option value="read">Delete read</option>
+      <option value="archived">Delete archived</option>
+      <option value="all">Delete everything here</option>
+    </select>
+  </div>
+  <div id="ibList"></div>
+</dialog>
+
+
+<dialog id="setDialog" class="settings">
+  <div class="dlg-head">
+    <h2>Settings</h2>
+    <button class="ghost" data-close aria-label="Close">Close</button>
+  </div>
+  <div class="setwrap">
+    <nav class="setnav" id="setNav" aria-label="Settings sections">
+      <button data-pane="presets">Presets</button>
+      <button data-pane="cameras">Cameras</button>
+      <button data-pane="notifications">Notifications</button>
+      <button data-pane="recording">Recording</button>
+      <button data-pane="network">Network and websites</button>
+      <button data-pane="computers">Computers</button>
+      <button data-pane="radar">Radar</button>
+      <button data-pane="news">News and quotes</button>
+      <button data-pane="general">Hub and look</button>
+      <button data-pane="device">This device</button>
+      <button data-pane="security">Security</button>
+    </nav>
+    <div class="setpanes">
+
+      
+      <section class="setpane" data-pane="presets">
+        <h3>Presets <span class="muted">(saved sets of settings)</span></h3>
+        <p class="muted">Pick one and press <b>Load</b> to switch everything it covers at once. A preset can cover the dashboard's look and layout, notifications, the job search, or the whole hub. <b>Export</b> saves presets to a file you can keep, move to another PC or load into a module running on its own; <b>Import</b> reads one back. Presets never hold passwords or keys, and never turn off Privacy or Showcase mode.</p>
+        <div id="presetsPane"></div>
+      </section>
+
+      
+      <section class="setpane" data-pane="cameras">
+        <div class="camtabs" id="scTabs"></div>
+        <div id="scEmpty" class="muted" hidden>No cameras yet. Press <b>+ Add camera</b>.</div>
+        <div id="scBody">
+          <div class="schead">
+            <div class="nm"><b id="scName"></b><span class="muted" id="scWhere"></span></div>
+            <div class="row">
+              <button class="small" id="scLive">View live</button>
+              <button class="small" id="scSnap">Snapshot</button>
+              <a class="btnlink" id="scOwn" target="_blank" rel="noopener">Camera's own page</a>
+              <button class="small danger" id="scReboot">Reboot</button>
+            </div>
+          </div>
+          <div class="kv" id="scStats"></div>
+
+          <h3>In the hub</h3>
+          <form id="scForm" class="scform">
+            <label class="field">Name<input id="scfName" required maxlength="40"></label>
+            <div id="scfSmart">
+              <label class="field">IP address<input id="scfHost" inputmode="decimal"></label>
+              <div class="two">
+                <label class="field">Username<input id="scfUser" autocomplete="off"></label>
+                <label class="field">Password<input id="scfPass" type="password" autocomplete="new-password"></label>
+              </div>
+              <label class="field">SD card size in GB <span class="muted">(the camera only reports free space as a percent, so this turns it into GB)</span><input id="scfSdSize" type="number" min="0" max="2048" step="1" inputmode="numeric" placeholder="32, 64, 128..."></label>
+            </div>
+            <label class="field" id="scfSrcWrap">Stream address<input id="scfSource" autocomplete="off"></label>
+            <label class="check"><input type="checkbox" id="scfRecord"> Record to this PC <span class="muted" id="scfRecHelp"></span></label>
+            <label class="check"><input type="checkbox" id="scfAlerts"> Send phone alerts for this camera</label>
+            <label class="check"><input type="checkbox" id="scfWorkout"> Workout camera <span class="muted" id="scfWorkoutHelp"></span></label>
+            <div class="row"><button class="primary" id="scfSave">Save</button></div>
+            <p class="error" id="scfErr"></p>
+          </form>
+
+          <div id="scSmartOnly">
+            <h3>Motion events</h3>
+            <div class="motionbox">
+              <div><p class="muted" id="scMotion"></p></div>
+              <button type="button" id="scMotionBtn">Turn on</button>
+            </div>
+
+            <h3>On the camera <span class="muted">(saved on the camera itself, takes effect right away)</span></h3>
+            <div class="toggles" id="scToggles"><p class="muted">Loading...</p></div>
+            <details class="bulk" id="scAi">
+              <summary>Smart detection (needs the camera maker's cloud plan, so it likely does nothing with the cloud off)</summary>
+              <div class="toggles" id="scAiToggles"></div>
+            </details>
+
+            <h3>Recording</h3>
+            <div id="scRec" class="screc"></div>
+            <div class="row">
+              <button type="button" class="small" id="scBlocks">Recording blocks</button>
+              <button type="button" class="small" id="scClips">Saved clips</button>
+              <button type="button" class="small" id="scRecs">Watch recordings</button>
+            </div>
+
+            <details class="bulk">
+              <summary>Camera system (read only)</summary>
+              <div class="sysgrid" id="scSys"></div>
+              <p class="muted">These live in the camera's own page and the settings file on its SD card.</p>
+            </details>
+          </div>
+
+          <h3>Order and removal</h3>
+          <div class="row">
+            <button type="button" class="small" id="scUp">Move earlier</button>
+            <button type="button" class="small" id="scDown">Move later</button>
+            <button type="button" class="small danger" id="scRemove">Remove from hub</button>
+          </div>
+        </div>
+      </section>
+
+      
+      <section class="setpane" data-pane="notifications">
+        <h3>What goes where</h3>
+        <p class="muted"><b>Inbox</b> keeps a list on the dashboard. <b>Pop up</b> shows it under the quote until you dismiss it or it's fixed. <b>Phone</b> sends it through push.</p>
+        <table class="ntable" id="ntTable"></table>
+        <div class="two">
+          <label class="field">Keep notifications for
+            <select id="ntKeep"><option value="7">7 days</option><option value="30">30 days</option><option value="90">90 days</option><option value="365">1 year</option></select>
+          </label>
+          <label class="field">Wait between motion alerts per camera
+            <select id="cooldown"><option value="1">1 minute</option><option value="5">5 minutes</option><option value="15">15 minutes</option><option value="30">30 minutes</option><option value="60">1 hour</option></select>
+          </label>
+        </div>
+        <div class="row"><button type="button" id="ntTest">Show a test popup</button></div>
+
+        <h3>Phone alerts</h3>
+        <ol class="steps">
+          <li>Install the free <b>push</b> app on your iPhone (App Store).</li>
+          <li>Tap <b>+</b>, then subscribe to this topic:
+            <div class="copyrow"><code id="topic"></code><button id="copyTopic" class="small">Copy</button></div>
+          </li>
+          <li>Press <b>Send test</b>. You should get a notification within seconds.</li>
+        </ol>
+        <p class="muted">Alerts go through push.example.com. Anyone who knows the topic name could read them, so keep it private. If it ever leaks, press <b>New topic</b>.</p>
+        <div class="toggles" id="alertToggles"></div>
+        <label class="field">Pause motion alerts to the phone
+          <select id="pauseSel"><option value="">Not paused</option><option value="60">For 1 hour</option><option value="240">For 4 hours</option><option value="720">For 12 hours</option></select>
+        </label>
+        <div class="row">
+          <button class="primary" id="testAlertBtn">Send test</button>
+          <button id="newTopicBtn">New topic</button>
+        </div>
+        <p class="muted" id="alertResult"></p>
+        <div id="recentAlerts"></div>
+      </section>
+
+      
+      <section class="setpane" data-pane="recording">
+        <h3>Recording to this PC</h3>
+        <label class="field">Keep recordings on this PC for
+          <select id="sRecDays"><option value="1">1 day</option><option value="3">3 days</option><option value="7">7 days</option><option value="14">14 days</option><option value="30">30 days</option></select>
+        </label>
+        <p class="muted" id="recDirNote"></p>
+        <p class="muted">The oldest clips are also dropped when the drive gets under 5% free. Which cameras record is set per camera in Cameras.</p>
+        <div id="srCams"></div>
+        <h3>Blocks and clips</h3>
+        <div class="row">
+          <button type="button" id="srBlocks">Recording blocks</button>
+          <button type="button" id="srClips">Saved clips</button>
+          <button type="button" id="srLock">Clip password</button>
+        </div>
+      </section>
+
+      
+      <section class="setpane" data-pane="network">
+        <h3>Websites to watch</h3>
+        <p class="muted">Checked every few minutes. Two failed checks in a row count as down.</p>
+        <div id="siteList"></div>
+        <form id="siteForm" class="siteadd">
+          <input id="siteName" placeholder="Name (optional)" maxlength="40">
+          <input id="siteUrl" placeholder="example.com" required>
+          <button class="primary">Add</button>
+        </form>
+        <h3>Home network</h3>
+        <p class="muted">The hub scans for devices every 5 minutes. Name or hide devices in the Home network card.</p>
+        <div class="row">
+          <button type="button" id="snScan">Scan now</button>
+          <button type="button" id="snSeen">Mark all devices seen</button>
+        </div>
+      </section>
+
+      
+      <section class="setpane" data-pane="computers">
+        <h3>Computers</h3>
+        <p class="muted">This PC always reports. Other computers report through a small helper script.</p>
+        <div id="spcList"></div>
+        <div class="row"><button type="button" id="spcAdd">Add a computer</button></div>
+      </section>
+
+      
+      <section class="setpane" data-pane="radar">
+        <h3>Radar</h3>
+        <p class="muted">Watches for deals, new listings and website changes. Each watch sets how loud it is; these rules apply to all of them. Whether Radar may use the inbox, pop ups and your phone at all is in Notifications.</p>
+        <div class="row"><button type="button" id="srdWatches">Manage watches</button><button type="button" id="srdSources">Sources, eBay keys and Facebook helper</button></div>
+
+        <h3>Pause</h3>
+        <label class="field">Pause every Radar alert
+          <select id="srdPause"><option value="0">Not paused</option><option value="60">For 1 hour</option><option value="240">For 4 hours</option><option value="720">For 12 hours</option><option value="1440">For a day</option><option value="10080">For a week</option><option value="-1">Until I turn it back on</option></select>
+        </label>
+        <p class="muted" id="srdPauseNote">While paused, Radar keeps checking and saving matches to its card, so nothing floods in when it comes back. It just doesn't alert.</p>
+
+        <h3>Quiet hours</h3>
+        <label class="check"><input type="checkbox" id="srdQuiet"> Quiet hours for Radar's phone alerts</label>
+        <div class="two">
+          <label class="field">From<input type="time" id="srdQFrom"></label>
+          <label class="field">To<input type="time" id="srdQTo"></label>
+        </div>
+        <label class="check"><input type="checkbox" id="srdHold"> Send one summary of what came in when quiet hours end</label>
+        <p class="muted">Urgent watches still come through unless the watch says otherwise. The inbox and Radar card fill as usual.</p>
+
+        <h3>Never alert on</h3>
+        <label class="check"><input type="checkbox" id="srdBlockOn"> Skip matches with any of these words, in every watch</label>
+        <label class="field">Words and phrases, commas between them<textarea id="srdBlock" rows="3"></textarea></label>
+        <div class="row"><button type="button" class="small" id="srdBlockReset">Put back the scam and junk list</button></div>
+
+        <h3>Part-out prices</h3>
+        <p class="muted">What used parts typically sell for, used by watches with "Count part-out deals" on. One line each, like <code>cpu: 9800x3d = 400</code>. Kinds: cpu, board, ram, ssd, psu, cooler, case. RAM, SSDs and power supplies use rates (<code>ram: ddr5 per gb = 4</code>). These are estimates, so adjust them to what you see selling.</p>
+        <label class="field">Price table<textarea id="srdParts" rows="8" spellcheck="false" ></textarea></label>
+        <div class="row"><button type="button" class="small" id="srdPartsSave">Save prices</button><button type="button" class="small ghost" id="srdPartsReset">Put back the starting prices</button></div>
+
+        <h3>Limits and history</h3>
+        <div class="two">
+          <label class="field">Radar phone alerts per hour, all watches together
+            <select id="srdMax"><option value="5">5</option><option value="10">10</option><option value="30">30</option><option value="60">60</option><option value="500">No limit</option></select></label>
+          <label class="field">Send the daily summaries at<input type="time" id="srdDaily"></label>
+        </div>
+        <label class="field">Keep matches in the Radar card for
+          <select id="srdKeep"><option value="7">7 days</option><option value="30">30 days</option><option value="90">90 days</option><option value="365">1 year</option></select></label>
+        <p class="muted">Starred matches are kept until you delete them.</p>
+
+        <h3>Phone</h3>
+        <label class="check"><input type="checkbox" id="srdPics"> Show the item's picture in phone alerts</label>
+        <label class="check"><input type="checkbox" id="srdOwnTopic"> Send Radar alerts to their own push topic, so deals can have their own sound and settings in the push app</label>
+        <div id="srdTopicBox" hidden>
+          <div class="copyrow"><code id="srdTopic"></code><button type="button" class="small" id="srdCopyTopic">Copy</button></div>
+          <p class="muted">Subscribe to this topic in the push app too. <button type="button" class="ghost small" id="srdNewTopic">New topic</button></p>
+        </div>
+        <label class="check"><input type="checkbox" id="srdSrcAlerts"> Tell me when a source stops working (a broken source means missed deals)</label>
+        <p class="error" id="srdErr"></p>
+      </section>
+
+      
+      <section class="setpane" data-pane="news">
+        <h3>News</h3>
+        <p class="muted">Topics, their priority, the feeds and how the News card reads.</p>
+        <div class="row"><button type="button" id="sFeeds">Manage news feeds</button></div>
+        <h3>Quotes</h3>
+        <p class="muted">The list behind the quote at the top. A new one shows on each load; priority sets the odds.</p>
+        <div class="row"><button type="button" id="sQuotes">Manage quotes</button></div>
+      </section>
+
+      
+      
+
+      <section class="setpane" data-pane="general">
+        <h3>Hub <span class="muted">(every phone and computer)</span></h3>
+        <label class="field">Name<input id="sName" maxlength="40"></label>
+        <label class="field">Installed app name (the app's window title and home screen icon; leave blank to use the name above)<input id="sAppName" maxlength="40" placeholder="Network Hub"></label>
+        <p class="muted">Chrome asks you to approve a new app name the next time you open the app. On iPhone, remove and re-add the home screen icon.</p>
+        <div class="field">Color theme<div class="swatches" id="themes"></div></div>
+        <h3>Open this hub from</h3>
+        <div id="sAddrs"></div>
+        <p class="muted">The 100.x address works away from home through your VPN.</p>
+      </section>
+
+      
+      <section class="setpane" data-pane="device">
+        <h3>Cards on this screen</h3>
+        <div class="cardpicks" id="cardPicks"></div>
+        <label class="check"><input type="checkbox" id="s24h"> 24-hour clock</label>
+        <label class="check"><input type="checkbox" id="sCompact"> Compact cards (less spacing)</label>
+        <h3>Live video</h3>
+        <label class="field">When the hub is hidden (another tab or minimized), pause the camera feeds after
+          <select id="sLivePause">
+            <option value="30">30 seconds</option>
+            <option value="120">2 minutes</option>
+            <option value="600">10 minutes</option>
+            <option value="1800">30 minutes</option>
+            <option value="0">Never (keep streaming)</option>
+          </select></label>
+        <label class="field">Picture quality in the camera tiles
+          <select id="sLiveQuality">
+            <option value="auto">Automatic: full quality when enlarged or the only camera</option>
+            <option value="full">Always full quality (more Wi-Fi and data)</option>
+            <option value="light">Always the light stream (saves data on phones)</option>
+          </select></label>
+        <label class="field">Colors
+          <select id="sColorMode">
+            <option value="">Standard</option>
+            <option value="cb">Color-blind friendly: green live, blue buffered, red off</option>
+          </select></label>
+        <p class="muted">The dot by each camera name: live is real time, buffered runs a few seconds behind, off means no picture.</p>
+        <p class="muted">Feeds come back on their own when you return. Switching tabs or moving the window to another monitor doesn't interrupt them.</p>
+        <h3>Open and closed sections</h3>
+        <p class="muted">Click a card's title to close or open it.</p>
+        <label class="field">Remember which sections are closed
+          <select id="sSections">
+            <option value="device">On each screen separately (saved in this browser)</option>
+            <option value="hub">The same on every screen (saved on the hub)</option>
+            <option value="off">Don't remember (everything opens on reload)</option>
+          </select></label>
+        <div class="row"><button type="button" id="sCloseAll">Close all</button><button type="button" id="sOpenAll">Open all</button></div>
+        <h3>Showcase mode</h3>
+        <label class="check"><input type="checkbox" id="sShowcase"> Showcase mode for screenshots: made-up names, addresses, keys and dates, blurred cameras, saving turned off</label>
+        <label class="field">Also replace these words in Showcase mode (comma separated)<input id="sShowWords" placeholder="names, business"></label>
+        <label class="check"><input type="checkbox" id="sShowLock"> Lock Showcase on for every screen: phones and new browsers open in Showcase too, camera video and pictures are off at the hub, and it stays on through restarts. Turning it off takes the dashboard password.</label>
+      </section>
+
+      
+      <section class="setpane" data-pane="security">
+        <h3>Dashboard password</h3>
+        <form id="pwForm" class="pwform">
+          <input type="password" id="pwCur" placeholder="Current password" autocomplete="current-password" required>
+          <input type="password" id="pwNew" placeholder="New password (6+ characters)" autocomplete="new-password" required minlength="6">
+          <button>Change password</button>
+        </form>
+        <p class="muted">Changing it signs out every other phone and browser.</p>
+        <h3>Clip password</h3>
+        <p class="muted">A separate password for locked saved clips.</p>
+        <div class="row"><button type="button" id="ssLock">Set or change the clip password</button></div>
+        <h3>Signed-in devices</h3>
+        <div class="row">
+          <button id="logoutOthersBtn">Sign out other devices</button>
+          <button class="danger" id="logoutBtn">Sign out here</button>
+        </div>
+      </section>
+    </div>
+  </div>
+  <p class="error" id="setErr"></p>
+</dialog>
+
+<div id="toast" role="status"></div>
+<div id="errbar" popover="manual" role="alert"></div>
+<p id="demoFail" class="muted" style="padding:40px 16px;text-align:center" hidden>This demo needs a browser that allows service workers. Try a normal (not private) window in Chrome, Edge, Safari or Firefox.</p>
+<script type="module">
+// Demo: start the fake hub (sw.js), then the dashboard. All data is made up in this browser.
+async function startDemo() {
+  if (!("serviceWorker" in navigator)) throw new Error("no service workers");
+  await navigator.serviceWorker.register("sw.js");
+  await navigator.serviceWorker.ready;
+  if (!navigator.serviceWorker.controller)
+    await Promise.race([new Promise((r) => navigator.serviceWorker.addEventListener("controllerchange", r, { once: true })), new Promise((r) => setTimeout(r, 2000))]);
+  if (!navigator.serviceWorker.controller) {
+    // A hard refresh skips the service worker once: reload normally
+    if (!sessionStorage.getItem("demoReload")) { sessionStorage.setItem("demoReload", "1"); location.reload(); return; }
+    throw new Error("service worker not in control");
+  }
+  sessionStorage.removeItem("demoReload");
+  // The online demo is always in Showcase mode (no model, firmware or real names, per the 2026-11-02 decision)
+  try { localStorage.setItem("ah.showcase", "true"); } catch {}
+  if (location.search) history.replaceState(null, "", location.pathname); // ignore ?showcase=0
+  await import("./app.js?v=64db8ce567");
+  // The Showcase button stays, but can't turn Showcase off here: it just says so for about a second
+  const btn = document.getElementById("showcaseBtn");
+  if (btn) btn.onclick = () => {
+    const t = document.getElementById("toast");
+    t.textContent = "Showcase mode stays on in the demo";
+    t.classList.add("show");
+    clearTimeout(t._h);
+    t._h = setTimeout(() => t.classList.remove("show"), 1200);
+  };
+}
+startDemo().catch(() => {
+  document.getElementById("boot").hidden = true;
+  document.getElementById("login").hidden = true;
+  document.getElementById("app").hidden = true;
+  document.getElementById("demoFail").hidden = false;
+});
+</script>
+</body>
+</html>

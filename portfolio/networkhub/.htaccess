@@ -1,0 +1,39 @@
+# Network Hub demo: made-up data, no server or AI behind it, can only talk to itself.
+# Built by website/portfolio/build.py. Edit blocked-bots.txt there and rebuild; don't edit this copy.
+Options -Indexes
+DirectoryIndex index.html
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  # Static files only: anything other than reading a page is refused
+  RewriteCond %{REQUEST_METHOD} !^(GET|HEAD)$
+  RewriteRule ^ - [F,L]
+  # No user agent at all: almost always a script
+  RewriteCond %{HTTP_USER_AGENT} ^-?$
+  RewriteRule ^ - [F,L]
+  # Named AI crawlers, AI fetchers and scraping tools (blocked-bots.txt)
+  RewriteCond %{HTTP_USER_AGENT} (GPTBot|OAI-SearchBot|ClaudeBot|Claude-SearchBot|anthropic-ai|Claude-Web|PerplexityBot|Bytespider|CCBot|Amazonbot|meta-externalagent|meta-externalfetcher|FacebookBot|Applebot|Google-CloudVertexBot|GoogleOther|cohere-ai|cohere-training-data-crawler|Diffbot|YouBot|Timpibot|ImagesiftBot|omgili|PetalBot|AI2Bot|Ai2Bot-Dolma|DuckAssistBot|MistralAI-User|PanguBot|Kangaroo\ Bot|Novellum|Brightbot|iaskspider|Webzio|img2dataset|Scrapy|FirecrawlAgent|TavilyBot|ChatGPT-User|Claude-User|Perplexity-User|HeadlessChrome|PhantomJS|python-requests|python-urllib|python-httpx|aiohttp|Go-http-client|node-fetch|axios|undici|okhttp|libwww-perl|Wget|curl|httrack) [NC]
+  RewriteRule ^ - [F,L]
+</IfModule>
+# Nothing but the site's own file types is ever served
+<FilesMatch "\.(md|txt|map|zip|bak|old|orig|py|sh|ps1|log|ini|env|json|lock|ts)$">
+  Require all denied
+</FilesMatch>
+<FilesMatch "^manifest\.webmanifest$">
+  Require all granted
+</FilesMatch>
+<IfModule mod_headers.c>
+  Header always set X-Robots-Tag "noindex, nofollow, noarchive, nosnippet, noimageindex, noai, noimageai"
+  Header always set X-Frame-Options "DENY"
+  Header always set Referrer-Policy "no-referrer"
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Cross-Origin-Opener-Policy "same-origin"
+  Header always set Cross-Origin-Resource-Policy "same-origin"
+  Header always set Cache-Control "no-cache"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), usb=(), serial=(), bluetooth=(), hid=(), payment=(), clipboard-read=(), display-capture=(), browsing-topics=()"
+  Header always set Content-Security-Policy "default-src 'none'; script-src 'self' 'sha256-s9L2SYswFdYSZBlVnuqcFVP4E2vk1fY251VV8lOvXVI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; frame-src 'none'; object-src 'none'"
+</IfModule>
+<IfModule mod_mime.c>
+  AddType image/webp .webp
+  AddType font/woff2 .woff2
+  AddType application/manifest+json .webmanifest
+</IfModule>

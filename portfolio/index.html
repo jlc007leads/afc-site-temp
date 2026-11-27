@@ -1,0 +1,480 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portfolio · AstralFish Creative</title>
+<meta name="description" content="Fish's portfolio: AI workflows, self-hosted tools and websites, built, used and measured.">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex, noai, noimageai">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0A0812">
+<link rel="preload" href="fonts/montserrat-latin-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/figtree-latin-var.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face { font-family: "Montserrat"; src: url("fonts/montserrat-latin-var.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Figtree"; src: url("fonts/figtree-latin-var.woff2") format("woff2"); font-weight: 300 900; font-display: swap; }
+@font-face { font-family: "JetBrains Mono"; src: url("fonts/jetbrainsmono-latin-var.woff2") format("woff2"); font-weight: 100 800; font-display: swap; }
+:root {
+  --void: #0A0812; --ink: #140F1C; --panel: #1A1424; --line: #2C2340; --violet: #7834D9; --lilac: #B894F2;
+  --star: #F4F0FF; --muted: #B9B0CC; --comet: #FFC857; --ok: #5FD3A5;
+  --head: "Montserrat", system-ui, sans-serif; --body: "Figtree", system-ui, sans-serif; --mono: "JetBrains Mono", ui-monospace, monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body { margin: 0; background: var(--void); color: var(--star); font: 400 17px/1.6 var(--body); -webkit-font-smoothing: antialiased; }
+img { max-width: 100%; height: auto; display: block; }
+a { color: var(--lilac); }
+a:focus-visible, .btn:focus-visible { outline: 2px solid var(--comet); outline-offset: 3px; border-radius: 10px; }
+.skip { position: absolute; left: -999px; top: 8px; background: var(--comet); color: var(--ink); padding: 8px 14px; border-radius: 8px; font-weight: 700; z-index: 10; }
+.skip:focus { left: 8px; }
+.wrap { width: min(1160px, 100% - 40px); margin-inline: auto; }
+
+/* Header */
+header.top { position: sticky; top: 0; z-index: 5; background: rgba(10, 8, 18, .86); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+header.top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 0; }
+.logo img { width: 190px; }
+nav.links { display: flex; align-items: center; gap: 22px; font-size: 15px; }
+nav.links a { color: var(--muted); text-decoration: none; }
+nav.links a:hover { color: var(--star); }
+@media (max-width: 760px) { nav.links a.opt { display: none; } .logo img { width: 160px; } }
+
+/* Type */
+.kicker { font: 500 12px/1.2 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--lilac); margin: 0 0 14px; }
+h1, h2, h3 { font-family: var(--head); font-weight: 800; text-transform: uppercase; line-height: 1.08; margin: 0; letter-spacing: .01em; }
+h1 { font-size: clamp(34px, 6vw, 62px); }
+h2 { font-size: clamp(26px, 4vw, 40px); margin-bottom: 14px; }
+h3 { font-size: 17px; letter-spacing: .03em; margin-bottom: 8px; }
+.lead { font-size: clamp(17px, 2vw, 20px); color: var(--muted); max-width: 640px; }
+.accent { color: var(--lilac); }
+section { padding: 84px 0; border-top: 1px solid var(--line); }
+section.hero { border-top: 0; padding: 72px 0 84px; }
+
+/* Buttons */
+.btns { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+.btn { display: inline-flex; align-items: center; gap: 8px; padding: 13px 22px; border-radius: 12px; font: 700 15px/1 var(--body); text-decoration: none; border: 1px solid var(--line); color: var(--star); background: var(--ink); }
+.btn:hover { border-color: var(--lilac); }
+.btn.primary { background: var(--comet); color: var(--ink); border-color: var(--comet); }
+.btn.primary:hover { filter: brightness(1.06); }
+.pill { display: inline-flex; align-items: center; gap: 8px; margin-top: 22px; padding: 7px 14px; border: 1px solid var(--line); border-radius: 999px; font-size: 14px; color: var(--muted); }
+.pill i { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 10px var(--ok); }
+
+/* Hero */
+.hero .grid { display: grid; grid-template-columns: 1.25fr .75fr; gap: 48px; align-items: center; }
+.hero h1 .accent { display: block; }
+.phone { justify-self: center; width: min(300px, 100%); border: 1px solid var(--line); border-radius: 34px; padding: 10px; background: var(--ink);
+  box-shadow: 0 30px 80px -30px rgba(120, 52, 217, .55); }
+.phone img { width: 100%; aspect-ratio: 9 / 17; object-fit: cover; object-position: top; border-radius: 26px; }
+.phone figcaption, figure figcaption { font-size: 13px; color: var(--muted); text-align: center; margin-top: 10px; }
+@media (max-width: 860px) { .hero .grid { grid-template-columns: 1fr; } .phone { width: min(260px, 80%); } }
+
+/* Star bullets */
+ul.stars { list-style: none; padding: 0; margin: 22px 0 0; display: grid; gap: 14px; }
+ul.stars li { position: relative; padding-left: 28px; }
+ul.stars li::before { content: ""; position: absolute; left: 2px; top: .5em; width: 12px; height: 12px; background: var(--lilac);
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); }
+ul.stars b { color: var(--star); }
+
+/* Cards */
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; margin-top: 34px; }
+.card { background: var(--ink); border: 1px solid var(--line); border-radius: 18px; padding: 24px; display: flex; flex-direction: column; }
+.card p { margin: 0; color: var(--muted); font-size: 16px; }
+.card .tag { font: 500 11px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--lilac); margin-bottom: 12px; }
+.card .num { margin-top: auto; padding-top: 16px; font: 600 14px/1.4 var(--body); color: var(--star); }
+.card .num span { color: var(--comet); }
+
+/* Principles */
+.principles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-top: 30px; }
+.principles div { border-left: 2px solid var(--violet); padding: 4px 0 4px 18px; }
+.principles p { margin: 0; color: var(--muted); font-size: 15.5px; }
+@media (max-width: 960px) { .principles { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 560px) { .principles { grid-template-columns: 1fr; } }
+
+/* Flagship */
+.flag { display: grid; grid-template-columns: 1fr 1fr; gap: 44px; align-items: start; }
+@media (max-width: 900px) { .flag { grid-template-columns: 1fr; } }
+.shots { display: grid; gap: 18px; margin-top: 40px; grid-template-columns: 1.6fr 1fr; }
+.shots figure { margin: 0; }
+.shots .wide { grid-column: 1 / -1; }
+.shots img { border: 1px solid var(--line); border-radius: 14px; }
+.aiprofile { margin-top: 64px; }
+.aiprofile h3 { font: 700 clamp(22px, 2.6vw, 28px)/1.2 var(--head); margin: 6px 0 12px; }
+.shots.two { grid-template-columns: 1fr 1fr; margin-top: 28px; }
+@media (max-width: 760px) { .shots, .shots.two { grid-template-columns: 1fr; } }
+.note { font-size: 14px; color: var(--muted); }
+.demo .num { margin: 22px 0 0; font: 600 15px/1.45 var(--body); color: var(--star); max-width: 520px; }
+.demo .num span { color: var(--comet); }
+
+/* Interview Coach: conversation block */
+.convo { margin-top: 72px; }
+.convo h3.big { font: 700 clamp(22px, 2.6vw, 28px)/1.2 var(--head); margin: 6px 0 12px; }
+.specs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 30px 0 0; }
+.specs div { background: var(--ink); border: 1px solid var(--line); border-radius: 16px; padding: 18px 18px 16px; }
+.specs dt { font: 800 clamp(26px, 3vw, 34px)/1 var(--head); color: var(--comet); }
+.specs dd { margin: 8px 0 0; color: var(--muted); font-size: 15px; line-height: 1.45; }
+@media (max-width: 900px) { .specs { grid-template-columns: 1fr 1fr; } }
+.timeline { margin: 26px 0 0; background: var(--ink); border: 1px solid var(--line); border-radius: 18px; padding: 22px 22px 14px; }
+.timeline svg { width: 100%; height: auto; display: block; }
+.timeline .lane { font: 500 12px var(--mono); letter-spacing: .1em; fill: var(--lilac); }
+.timeline .on { font: 600 14px var(--body); fill: var(--star); }
+.timeline .dark { font: 700 14px var(--body); fill: var(--ink); }
+.timeline .ok { font: 600 14px var(--body); fill: var(--ok); }
+.timeline .small { font: 400 12.5px var(--body); fill: var(--muted); }
+.timeline .hot { font: 700 13px var(--body); fill: var(--comet); }
+ol.turn { margin: 0; padding-left: 22px; display: grid; gap: 10px; color: var(--muted); font-size: 15.5px; }
+ol.turn b { color: var(--star); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (max-width: 760px) { .timeline svg { display: none; } ol.turn.sr { position: static; width: auto; height: auto; overflow: visible; clip-path: none; white-space: normal; } }
+.convo-grid { display: grid; grid-template-columns: 1fr 340px; gap: 40px; align-items: start; margin-top: 40px; }
+.convo-grid figure { margin: 0; }
+.convo-grid img { border: 1px solid var(--line); border-radius: 14px; }
+@media (max-width: 860px) { .convo-grid { grid-template-columns: 1fr; } .convo-grid figure { max-width: 380px; } }
+.fixes { display: grid; gap: 14px; margin-top: 18px; }
+.fixes div { border-left: 2px solid var(--violet); padding: 2px 0 2px 18px; }
+.fixes p { margin: 0; color: var(--muted); font-size: 16px; }
+.fixes p + p { margin-top: 4px; color: var(--star); }
+.kept { margin-top: 40px; border: 1px dashed var(--lilac); border-radius: 18px; padding: 24px; background: rgba(120, 52, 217, .08); }
+.kept h3 { margin-bottom: 10px; }
+.kept p { margin: 0; color: var(--muted); max-width: 820px; }
+.kept p + p { margin-top: 10px; }
+
+/* AI line */
+.line { display: grid; grid-template-columns: .9fr 1.1fr; gap: 44px; }
+@media (max-width: 900px) { .line { grid-template-columns: 1fr; } }
+
+/* Demo CTA */
+.demo { background: radial-gradient(1200px 400px at 20% 0%, rgba(120, 52, 217, .25), transparent 70%), var(--ink); border: 1px solid var(--line);
+  border-radius: 24px; padding: clamp(28px, 5vw, 56px); display: grid; grid-template-columns: 1.2fr .8fr; gap: 36px; align-items: center; }
+.demo img { border-radius: 14px; border: 1px solid var(--line); }
+@media (max-width: 860px) { .demo { grid-template-columns: 1fr; } }
+
+footer { border-top: 1px solid var(--line); padding: 34px 0 48px; color: var(--muted); font-size: 14px; }
+footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="https://astralfishcreative.com/" aria-label="AstralFish Creative home"><img src="img/logo.svg?v=6218728453" alt="AstralFish Creative" width="190" height="40"></a>
+    <nav class="links" aria-label="Portfolio sections">
+      <a class="opt" href="#hub">Network Hub</a>
+      <a class="opt" href="#coach">Interview Coach</a>
+      <a class="opt" href="#ai">AI systems</a>
+      <a class="opt" href="#web">Web work</a>
+      <a class="btn" href="#demo">Live demo</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+
+<section class="hero">
+  <div class="wrap grid">
+    <div>
+      <p class="kicker">Portfolio · systems + web</p>
+      <h1>I build systems <span class="accent">that take work off the table.</span></h1>
+      <p class="lead">I'm Fish. I design and ship AI workflows, self-hosted tools and websites, then check whether they actually save time. Everything on this page is something I built and run myself.</p>
+      <div class="btns">
+        <a class="btn primary" href="networkhub/">Try the live demo</a>
+        <a class="btn" href="#line">Where AI stops and I start</a>
+      </div>
+      <p class="pill"><i aria-hidden="true"></i> Open to AI operations, support and customer success roles, remote or on-site</p>
+    </div>
+    <figure class="phone">
+      <img src="img/hub-phone.webp?v=952b5b2634" width="780" height="1688" alt="The Network Hub dashboard on a phone, showing five office cameras and recording status, all made up">
+      <figcaption>The Network Hub on a phone. Demo data, all made up.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="how">
+  <div class="wrap">
+    <p class="kicker">How I work</p>
+    <h2>Four rules I build by</h2>
+    <div class="principles">
+      <div><h3>Build, then measure</h3><p>Ship a working version fast, use it for real, and write down what changed. The numbers here come from my own dated work log.</p></div>
+      <div><h3>Private by design</h3><p>Personal data stays on hardware I control. My home hub runs its AI assistant on a local model, so nothing private leaves the PC.</p></div>
+      <div><h3>AI drafts, I decide</h3><p>AI does the legwork. Anything that sends a message, spends money, changes an account or claims a number gets my sign-off first.</p></div>
+      <div><h3>Documented to hand off</h3><p>Each system has a wiki or a write-up and a log of what changed, so it can be maintained by someone other than me.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="hub">
+  <div class="wrap">
+    <div class="flag">
+      <div>
+        <p class="kicker">Flagship · self-hosted</p>
+        <h2>AstralFish Network Hub</h2>
+        <p class="lead">One dashboard for home cameras, the home network, my computers and websites, with phone alerts. It runs on my own PC, installs as an app on Windows and iPhone, and replaced a vendor camera app and a pile of manual checks.</p>
+        <div class="btns"><a class="btn primary" href="networkhub/">Open the live demo</a></div>
+        <p class="note">The demo runs entirely in your browser with made-up data, set up as a fictional small office with drawn camera scenes. It never connects to my home, and the AI assistant stays offline in it.</p>
+      </div>
+      <ul class="stars">
+        <li><b>Fail-closed privacy.</b> Any camera can go fully dark, and it stays dark through reboots, crashes and lost settings. Four independent layers; 18 of 18 failure tests passed.</li>
+        <li><b>Showcase mode.</b> Swaps every real name, address, key and hardware detail for made-up ones, so the real app can be shown to anyone. 54 real values replaced, none left.</li>
+        <li><b>Security and patching.</b> Daily vulnerability scans for two computers on one card, with one-click updates for either machine from the same screen.</li>
+        <li><b>Change checks.</b> Before a manual change breaks a timer or a recording schedule, the hub says what it affects and asks first.</li>
+        <li><b>A private AI assistant on every page.</b> Answers from live status and an 18-page wiki using a local model, so no hub data leaves the PC.</li>
+        <li><b>Debugging that sticks.</b> Broken recordings are repaired automatically as each clip finishes, stalled cameras restart with an alert, and silent setting failures were traced to a relay dropping one header.</li>
+      </ul>
+    </div>
+    <div class="shots">
+      <figure class="wide"><img src="img/hub-cameras.webp?v=77e22c563f" width="1368" height="589" loading="lazy" alt="Five camera tiles for a fictional office: front desk, meeting room, server room, manager office and parking garage on night vision, with person and vehicle tags"><figcaption>Cameras: live tiles, with person and vehicle events from each camera flagged on the picture. Demo scenes are drawn, not filmed.</figcaption></figure>
+      <figure class="wide"><img src="img/hub-security.webp?v=89e166f4af" width="1368" height="470" loading="lazy" alt="Security card showing two computers, apps to patch, waiting updates and unconfirmed matches, with made-up names and CVE numbers"><figcaption>Security card: what needs patching on each computer, and one-click updates.</figcaption></figure>
+      <figure><img src="img/hub-radar.webp?v=1612353f04" width="1368" height="393" loading="lazy" alt="Radar card listing deal and website-change matches from several sources"><figcaption>Radar: deal and website-change alerts with false-alarm controls.</figcaption></figure>
+      <figure><img src="img/hub-privacy.webp?v=d47cc2f05d" width="520" height="544" loading="lazy" alt="Privacy mode dialog: pick cameras to go dark, how long, lock older video, optional PIN"><figcaption>Privacy mode: pick a camera, it goes dark.</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section id="coach">
+  <div class="wrap">
+    <div class="flag">
+      <div>
+        <p class="kicker">Flagship · local AI product</p>
+        <h2>Interview Coach</h2>
+        <p class="lead">A live mock interview with an AI talent manager. It asks real interview questions out loud, hears the spoken answer, reacts and follows up like a real interviewer, and grades it the way a hiring manager would. Speech, questions and grading all run on my own PC, so no answer has to leave the machine, and it works for any job, company or candidate.</p>
+        <p class="note">The idea was prompted and took shape during a doctor's appointment. Built into my Astral Job Getter, where anyone I give a sign-in gets their own coach and history. Pictures are in Showcase mode: the company, posting and answers are made up.</p>
+      </div>
+      <ul class="stars">
+        <li><b>Questions built from the job.</b> Paste a posting and the interviewer asks about its real duties and requirements, backed by a bank of 47 common interview questions across eight interview types.</li>
+        <li><b>Graded like a hiring manager.</b> Six rubric scores, a STAR check, what worked, what to fix, red flags, a letter grade and a hire signal from Strong hire to No hire. About 5 seconds per answer.</li>
+        <li><b>Never invents experience.</b> The stronger version of each answer uses only what the candidate said and leaves [blanks] for missing details.</li>
+        <li><b>Feels like the real thing.</b> A soft female or male voice, live transcript, timer, follow-up questions when an answer leaves a gap, and a Real interview mode that holds every grade until the end.</li>
+        <li><b>Ready for a hiring team.</b> Set the competencies you score and their weights, must-ask questions and strictness, then share the whole setup as a file.</li>
+        <li><b>Practice that compounds.</b> Retry a question and see the change, redo your three weakest, and track scores over time.</li>
+      </ul>
+    </div>
+    <div class="shots">
+      <figure class="wide"><img src="img/iv-live.webp?v=c208900dd2" width="1368" height="886" loading="lazy" alt="Interview Coach live room: the interviewer card, a typed answer, and a feedback card with a score of 75, a Hire signal, six rubric bars, what worked and what to improve"><figcaption>The live room: the answer, then the grade with six rubric scores, what worked and what to fix, and a follow-up ready to ask.</figcaption></figure>
+      <figure><img src="img/iv-report.webp?v=f38fdf6987" width="1368" height="720" loading="lazy" alt="Interview report: overall score, letter grade, hire signal, the hiring manager's note, and bars for each competency and rubric part"><figcaption>The report: score, hire signal, the hiring manager's note, competencies and rubric.</figcaption></figure>
+      <figure><img src="img/iv-setup.webp?v=e54dd9a638" width="1368" height="718" loading="lazy" alt="Interview Coach setup: the job, the interview type and timing, and the interviewer's name, style and voice"><figcaption>Setup for any job: the posting, interview type, strictness, interviewer and voice.</figcaption></figure>
+    </div>
+
+    <div class="convo">
+      <p class="kicker">New · two-way voice</p>
+      <h3 class="big">Now it talks back, like a real interviewer</h3>
+      <p class="lead">Answer out loud and the interviewer reacts the moment you stop: a quick response or one follow-up on a gap, then the next question, while your grade is worked out in the background. Talk over it and it stops to listen. Ramble, and a tough interviewer will cut in. Your voice is turned into text on the PC, not by an online speech service, and it works in any browser.</p>
+
+      <dl class="specs">
+        <div><dt>~2.8 s</dt><dd>from your last word to the interviewer's reply</dd></div>
+        <div><dt>~0.5 s</dt><dd>to stop talking when you talk over it</dd></div>
+        <div><dt>~5 s</dt><dd>to grade an answer, in the background while the talk goes on</dd></div>
+        <div><dt>0</dt><dd>online speech services needed. Any browser works</dd></div>
+      </dl>
+
+      <figure class="timeline">
+        <svg viewBox="0 0 1000 262" aria-hidden="true" focusable="false">
+          <line x1="140" y1="70" x2="990" y2="70" stroke="#2C2340"/>
+          <line x1="140" y1="150" x2="990" y2="150" stroke="#2C2340"/>
+          <line x1="140" y1="230" x2="990" y2="230" stroke="#2C2340"/>
+          <text class="lane" x="0" y="74">INTERVIEWER</text>
+          <text class="lane" x="0" y="154">YOU</text>
+          <text class="lane" x="0" y="234">BACKGROUND</text>
+
+          <rect x="150" y="53" width="230" height="34" rx="8" fill="#7834D9"/>
+          <text class="on" x="164" y="75">Asks a question out loud</text>
+          <line x1="370" y1="36" x2="370" y2="53" stroke="#FFC857" stroke-width="2"/>
+          <text class="hot" x="370" y="28" text-anchor="middle">Talk over it: stops in ~0.5 s</text>
+
+          <rect x="360" y="133" width="180" height="34" rx="8" fill="#140F1C" stroke="#B894F2" stroke-width="1.5"/>
+          <text class="on" x="374" y="155">You answer out loud</text>
+          <text class="small" x="360" y="187">Words appear as you talk.</text>
+          <text class="small" x="360" y="204">Ramble and it may cut in.</text>
+
+          <line x1="540" y1="104" x2="600" y2="104" stroke="#FFC857" stroke-width="2"/>
+          <line x1="540" y1="98" x2="540" y2="133" stroke="#FFC857" stroke-width="2" stroke-dasharray="3 3"/>
+          <line x1="600" y1="87" x2="600" y2="110" stroke="#FFC857" stroke-width="2"/>
+          <text class="hot" x="570" y="124" text-anchor="middle">~2.8 s</text>
+
+          <rect x="600" y="53" width="150" height="34" rx="8" fill="#B894F2"/>
+          <text class="dark" x="613" y="75">Reacts, follows up</text>
+          <rect x="765" y="53" width="225" height="34" rx="8" fill="#7834D9"/>
+          <text class="on" x="779" y="75">Next question</text>
+
+          <path d="M540 167 C540 195 548 195 548 213" fill="none" stroke="#5FD3A5" stroke-width="1.5" stroke-dasharray="4 4"/>
+          <rect x="548" y="213" width="240" height="34" rx="8" fill="#12302A" stroke="#5FD3A5" stroke-width="1.5"/>
+          <text class="ok" x="562" y="235">Grades the answer (~5 s)</text>
+          <text class="small" x="800" y="235">Grade appears on screen</text>
+        </svg>
+        <ol class="turn sr">
+          <li><b>The interviewer asks a question out loud.</b> Talk over it and it stops in about half a second.</li>
+          <li><b>You answer out loud.</b> Words appear as you talk. Ramble, and a tough interviewer may cut in.</li>
+          <li><b>About 2.8 seconds after you stop,</b> it reacts or asks one follow-up, then the next question.</li>
+          <li><b>Meanwhile the answer is graded in the background,</b> in about 5 seconds, and the grade appears on screen.</li>
+        </ol>
+        <figcaption>One turn in Conversation mode. A sketch, not to scale. Times were measured in testing on my PC, with a recorded answer standing in for the mic.</figcaption>
+      </figure>
+
+      <div class="convo-grid">
+        <div>
+          <h3>Three problems testing caught</h3>
+          <p class="note">Each one found by timing the system, not by guessing.</p>
+          <div class="fixes">
+            <div><p>Long answers got slower and slower to turn into text.</p><p>Now it stays quick however long you talk.</p></div>
+            <div><p>The main AI model was too big for the graphics card, so replies lagged and starved the speech engine.</p><p>Conversation now runs on one model that fits, picked automatically.</p></div>
+            <div><p>The echo filter learned the candidate's own voice, so talking over the interviewer never worked.</p><p>Fixed and measured: it now stops in about half a second.</p></div>
+          </div>
+        </div>
+        <figure><img src="img/iv-voice.webp?v=4b46e67f3e" width="780" height="925" loading="lazy" alt="Answer settings: three answer modes (speak with speech turned into text on the PC, speak through the browser, or type), Conversation set to turn-taking with cut-ins, and a note on where your voice goes in each mode"><figcaption>Answer settings in Showcase mode. Model and timing settings are cropped out on purpose.</figcaption></figure>
+      </div>
+
+      <aside class="kept" aria-label="What stays private">
+        <h3>What I keep off this page</h3>
+        <p>The prompts behind the questions, replies and grades, the grading math and weights, the turn-taking and cut-in rules, and the model setup. That's the part someone could copy, so it stays private. I'm happy to walk through how it's designed, live on a call.</p>
+        <p>Also shown live: <b>Drills</b>, short practice questions that come back on a schedule until the answer is clean.</p>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<section id="ai">
+  <div class="wrap">
+    <p class="kicker">AI systems</p>
+    <h2>Workflows and agents I built</h2>
+    <p class="lead">Each one started as a real problem in my own work. Results come from my work log; the recipes behind them stay private.</p>
+    <div class="cards">
+      <article class="card">
+        <p class="tag">Job hunt · AI</p>
+        <h3>Astral Job Getter</h3>
+        <p>I log every build with proof and tags, and a tool I built writes a different resume for each job from that log. It also finds jobs, builds the salary case and runs the Interview Coach above.</p>
+        <p class="num">Live walkthrough on request.</p>
+      </article>
+      <article class="card">
+        <p class="tag">AI context</p>
+        <h3>One hub every assistant reads</h3>
+        <p>A private Markdown hub that Claude, ChatGPT and Gemini all read, so switching assistants or computers loses nothing.</p>
+        <p class="num">A fresh session in an unrelated folder <span>found it without being told where.</span></p>
+      </article>
+      <article class="card">
+        <p class="tag">Data · automation</p>
+        <h3>One tag system</h3>
+        <p>One tag list shared by my AI context hub, Notion and my dashboard, which spots real dates and deadlines buried in messy notes.</p>
+        <p class="num">Tagged <span>914 of 966</span> unsorted notes automatically.</p>
+      </article>
+      <article class="card">
+        <p class="tag">Security</p>
+        <h3>Daily vulnerability watch</h3>
+        <p>Rebuilt my daily security scanner on public sources (CISA KEV, NVD, OSV, winget) to alert only on confirmed issues. Alerts that cry wolf get ignored.</p>
+        <p class="num">Unconfirmed matches cut from <span>1,989 to 972</span>; needs-action list at zero after one patch cycle.</p>
+      </article>
+      <article class="card">
+        <p class="tag">Sales · agents</p>
+        <h3>Scout and Closer</h3>
+        <p>Two AI agents for my web studio. One finds local businesses with weak websites, tests and scores them. The other turns a yes into scope, invoice details and follow-ups.</p>
+        <p class="num">First run: <span>10 qualified leads</span> found, tested and scored.</p>
+      </article>
+      <article class="card">
+        <p class="tag">Security · sales</p>
+        <h3>Website security audits</h3>
+        <p>Passive, outside-in audits for small-business sites (nothing is attacked or logged into), turned into a repeatable skill with branded PDF reports.</p>
+        <p class="num">The checker <span>reproduced every flag</span> from two manual audits.</p>
+      </article>
+      <article class="card">
+        <p class="tag">Money · AI agent</p>
+        <h3>Phone plan audit</h3>
+        <p>Directed an AI browser agent through a phone plan's fine print in one evening and claimed the perks that were already paid for. Every account change was approved by hand.</p>
+        <p class="num">About <span>$458</span> in first-year savings.</p>
+      </article>
+      <article class="card">
+        <p class="tag">Data handling</p>
+        <h3>Share levels</h3>
+        <p>A three-level sharing policy for my own work: public, interview and private. My job app's presenting modes filter on the server, so a screen recording only ever shows public work.</p>
+        <p class="num">Applied to <span>47</span> portfolio entries.</p>
+      </article>
+      <article class="card">
+        <p class="tag">Alerts · integration</p>
+        <h3>Radar</h3>
+        <p>Deal, listing and website-change alerts across eBay's API, Reddit, Slickdeals and RSS, designed around each source's rate limits. The first check learns instead of alerting, and a Not this button teaches each watch.</p>
+        <p class="num">Built to stay quiet until it matters.</p>
+      </article>
+      <article class="card">
+        <p class="tag">IT · supply chain</p>
+        <h3>Field IT toolkit</h3>
+        <p>One USB that boots tools for installing Windows, rescuing a dead PC, imaging and wiping drives, standing up a home lab server or firewall, and authorized network testing, with field checklists for each job.</p>
+        <p class="num"><span>18 of 18</span> boot images checked against the vendor's published hash.</p>
+      </article>
+    </div>
+    <div class="aiprofile">
+      <p class="kicker">AI usage · data</p>
+      <h3>AI Profile: where my AI use actually goes</h3>
+      <p class="lead">A private page in my Network Hub that totals my AI use by assistant, model and thinking effort, with streaks, longest tasks and the work it produced. It reads <b>824 MB</b> of coding-assistant logs in about <b>2 seconds</b>, keeps no prompt or reply text, and filters on the server when I present, so a recording only shows public work.</p>
+      <div class="shots two">
+        <figure><img src="img/ai-profile.webp?v=b07cde0db1" width="1180" height="1310" loading="lazy" alt="AI Profile page in Showcase mode: a made-up person, five headline numbers, and a card per AI assistant with tokens, sessions, streaks, models and the hours it was used"><figcaption>Profile: headline numbers, then one card per AI.</figcaption></figure>
+        <figure><img src="img/ai-totals.webp?v=de574137ec" width="1180" height="1350" loading="lazy" alt="Totals section: token types, thinking effort split, a daily stacked chart by assistant, a table for each model, and a year activity grid"><figcaption>Totals: any mix of models combined, a table per model, and a year of activity.</figcaption></figure>
+      </div>
+      <p class="note">Shown in Showcase mode with demo numbers: the person is made up, and assistant and model names become letters.</p>
+    </div>
+  </div>
+</section>
+
+<section id="line">
+  <div class="wrap line">
+    <div>
+      <p class="kicker">Judgment</p>
+      <h2>Where AI stops and I take over</h2>
+      <p class="lead">AI speeds up the work. It doesn't make me less responsible for what goes out.</p>
+    </div>
+    <ul class="stars">
+      <li><b>Drafts, not sends.</b> AI writes the first draft of a message; I read it and approve every send.</li>
+      <li><b>Numbers I measured.</b> Savings claims use only numbers from my own records. Anything not measured yet says so.</li>
+      <li><b>Private stays local.</b> Personal data goes to a local model or doesn't go in at all.</li>
+      <li><b>Checked before it's public.</b> The demo on this page refuses to build if a real name, address or device detail shows up in it.</li>
+      <li><b>I verify agent output.</b> When an agent changes code or settings, I test the result before I stand behind it.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="web">
+  <div class="wrap">
+    <p class="kicker">Web work</p>
+    <h2>AstralFish Creative</h2>
+    <p class="lead">Fast, custom websites for artists, videographers and small businesses, built in WordPress and Divi 5. More than 11 sites built so far, sold through relationships and referrals.</p>
+    <div class="btns">
+      <a class="btn primary" href="https://astralfishcreative.com/work/">See client work</a>
+      <a class="btn" href="https://astralfishcreative.com/">AstralFish Creative home</a>
+    </div>
+  </div>
+</section>
+
+<section id="demo">
+  <div class="wrap">
+    <div class="demo">
+      <div>
+        <p class="kicker">Live demo</p>
+        <h2>Try the Network Hub</h2>
+        <p class="lead">Click around the real dashboard: cameras, recording, privacy mode, security, Radar, news and settings. Everything in it is made up and runs in your browser.</p>
+        <div class="btns"><a class="btn primary" href="networkhub/">Open the live demo</a></div>
+        <p class="note">Works in a normal window of Chrome, Edge, Safari or Firefox.</p>
+        <p class="num">This page and the demo go live with one command I built: updates take <span>13 seconds instead of 18 minutes</span>, and it checks the live site before it says done.</p>
+      </div>
+      <img src="img/hub-desktop.webp?v=8ce44b082d" width="1440" height="900" loading="lazy" alt="The Network Hub dashboard on a desktop, with five drawn office cameras showing person and vehicle alerts">
+    </div>
+  </div>
+</section>
+
+<section id="contact">
+  <div class="wrap">
+    <p class="kicker">Contact</p>
+    <h2>Let's talk</h2>
+    <p class="lead">I'm open to AI operations, support, customer success and systems roles, remote or on-site, and happy to relocate. Walkthroughs of the Job Getter and my other tools happen live, on a call.</p>
+    <div class="btns">
+      <a class="btn primary" href="mailto:contact@astralfishcreative.com?subject=Hiring%20inquiry">Email me</a>
+      <a class="btn" href="https://astralfishcreative.com/contact/">Need a website? Start a project</a>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 AstralFish Creative</span>
+    <span>Pictures and the demo on this page use made-up data.</span>
+  </div>
+</footer>
+</body>
+</html>
